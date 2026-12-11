@@ -86,6 +86,129 @@ body {
   transition: color var(--speed) ease;
 }
 
+/* 背景层：极光光斑 → 鼠标光斑 → 粒子，同一层叠，靠 DOM 顺序压住 */
+
+.bg-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.9;
+  will-change: transform;
+}
+
+.aurora--a {
+  top: -18vh;
+  left: -12vw;
+  width: 62vw;
+  height: 62vw;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.12), transparent 68%);
+  animation: aurora-drift-a 26s ease-in-out infinite alternate;
+}
+
+.aurora--b {
+  right: -18vw;
+  top: 12vh;
+  width: 54vw;
+  height: 54vw;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.1), transparent 68%);
+  animation: aurora-drift-b 34s ease-in-out infinite alternate;
+}
+
+.aurora--c {
+  left: 26vw;
+  bottom: -26vh;
+  width: 58vw;
+  height: 58vw;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.08), transparent 70%);
+  animation: aurora-drift-c 42s ease-in-out infinite alternate;
+}
+
+:root[data-theme='dark'] .aurora--a {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.26), transparent 68%);
+}
+
+:root[data-theme='dark'] .aurora--b {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.2), transparent 68%);
+}
+
+:root[data-theme='dark'] .aurora--c {
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.14), transparent 70%);
+}
+
+@keyframes aurora-drift-a {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(9%, 7%, 0) scale(1.16);
+  }
+  100% {
+    transform: translate3d(-2%, 10%, 0) scale(1.04);
+  }
+}
+
+@keyframes aurora-drift-b {
+  0% {
+    transform: translate3d(4%, 2%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-10%, 9%, 0) scale(0.94);
+  }
+  100% {
+    transform: translate3d(2%, -6%, 0) scale(1.12);
+  }
+}
+
+@keyframes aurora-drift-c {
+  0% {
+    transform: translate3d(-6%, 4%, 0) scale(0.98);
+  }
+  50% {
+    transform: translate3d(8%, -8%, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1.02);
+  }
+}
+
+/* 跟随指针的柔和光斑 */
+.bg-spot {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(37, 99, 235, 0.1),
+    rgba(56, 189, 248, 0.05) 45%,
+    transparent 72%
+  );
+  transition: opacity 400ms ease;
+  opacity: 0;
+}
+
+.bg-spot.is-live {
+  opacity: 1;
+}
+
+:root[data-theme='dark'] .bg-spot {
+  background: radial-gradient(
+    260px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(96, 165, 250, 0.14),
+    rgba(56, 189, 248, 0.07) 45%,
+    transparent 72%
+  );
+}
+
 #particles {
   position: fixed;
   inset: 0;
@@ -93,7 +216,7 @@ body {
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 
 main {

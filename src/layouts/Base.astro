@@ -55,6 +55,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     </script>
   </head>
   <body>
+    <div class="bg-aurora" aria-hidden="true">
+      <span class="aurora aurora--a"></span>
+      <span class="aurora aurora--b"></span>
+      <span class="aurora aurora--c"></span>
+    </div>
+    <div class="bg-spot" id="bgSpot" aria-hidden="true"></div>
     <canvas id="particles" aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">{lang === 'zh' ? '跳到正文' : 'Skip to content'}</a>
 
@@ -197,12 +203,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         var canvas = document.getElementById('particles');
         if (!canvas) return;
         var ctx = canvas.getContext('2d');
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var spot = document.getElementById('bgSpot');
         var dots = [];
         var width = 0;
         var height = 0;
         var dpr = 1;
+        var t = 0;
         var mouse = { x: -9999, y: -9999, active: false };
+        // 平滑后的光斑位置，比指针慢半拍，避免抖动
+        var spotState = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
 
         function palette() {
           return document.documentElement.dataset.theme === 'dark'
@@ -220,96 +229,151 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
           canvas.style.height = height + 'px';
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          var count = Math.round(Math.min(96, Math.max(28, (width * height) / 20000)));
+          var count = Math.round(Math.min(110, Math.max(34, (width * height) / 17000)));
           dots = [];
           for (var i = 0; i < count; i++) {
+            // z 决定远近：近的点更大更快，远的更小更淡，形成纵深视差
+            var z = 0.4 + Math.random() * 1.2;
             dots.push({
               x: Math.random() * width,
               y: Math.random() * height,
-              vx: (Math.random() - 0.5) * 0.22,
-              vy: (Math.random() - 0.5) * 0.22,
-              r: Math.random() * 1.5 + 0.7,
+              vx: (Math.random() - 0.5) * 0.34 * z,
+              vy: (Math.random() - 0.5) * 0.34 * z,
+              r: (Math.random() * 1.4 + 0.6) * z,
+              z: z,
+              alpha: 0.18 + Math.random() * 0.24,
+              phase: Math.random() * Math.PI * 2,
+              twinkle: 0.6 + Math.random() * 1.1,
             });
           }
         }
 
-        function draw() {
-          var colors = palette();
-          ctx.clearRect(0, 0, width, height);
+        function step() {
+          t += 0.016;
 
           for (var i = 0; i < dots.length; i++) {
             var p = dots[i];
-            if (!reduce) {
-              p.x += p.vx;
-              p.y += p.vy;
-              if (p.x < -20) p.x = width + 20;
-              if (p.x > width + 20) p.x = -20;
-              if (p.y < -20) p.y = height + 20;
-              if (p.y > height + 20) p.y = -20;
-            }
+            p.x += p.vx;
+            p.y += p.vy;
 
+            if (p.x < -24) p.x = width + 24;
+            if (p.x > width + 24) p.x = -24;
+            if (p.y < -24) p.y = height + 24;
+            if (p.y > height + 24) p.y = -24;
+
+            // 鼠标附近轻微推开，距离越近推力越大
             if (mouse.active) {
               var dxm = p.x - mouse.x;
               var dym = p.y - mouse.y;
-              var dm = Math.sqrt(dxm * dxm + dym * dym);
-              if (dm < 160 && dm > 0.001) {
-                var push = (160 - dm) / 160 * 0.6;
+              var dm2 = dxm * dxm + dym * dym;
+              if (dm2 < 28900 && dm2 > 0.01) {
+                var dm = Math.sqrt(dm2);
+                var push = ((170 - dm) / 170) * 0.55 * p.z;
                 p.x += (dxm / dm) * push;
                 p.y += (dym / dm) * push;
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y);
-                ctx.lineTo(mouse.x, mouse.y);
-                ctx.strokeStyle = 'rgba(' + colors.line + ',' + (0.16 * (1 - dm / 160)).toFixed(3) + ')';
-                ctx.lineWidth = 0.7;
-                ctx.stroke();
               }
             }
-
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(' + colors.dot + ',0.34)';
-            ctx.fill();
           }
 
+          if (spot) {
+            spotState.tx = mouse.x;
+            spotState.ty = mouse.y;
+            spotState.x += (spotState.tx - spotState.x) * 0.08;
+            spotState.y += (spotState.ty - spotState.y) * 0.08;
+            spot.style.setProperty('--mx', spotState.x.toFixed(1) + 'px');
+            spot.style.setProperty('--my', spotState.y.toFixed(1) + 'px');
+          }
+        }
+
+        function paint() {
+          var colors = palette();
+          ctx.clearRect(0, 0, width, height);
+
+          // 点之间的连线
           for (var a = 0; a < dots.length; a++) {
             for (var b = a + 1; b < dots.length; b++) {
               var dx = dots[a].x - dots[b].x;
               var dy = dots[a].y - dots[b].y;
               var dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < 118) {
+              if (dist < 124) {
+                var fade = 1 - dist / 124;
                 ctx.beginPath();
                 ctx.moveTo(dots[a].x, dots[a].y);
                 ctx.lineTo(dots[b].x, dots[b].y);
-                ctx.strokeStyle = 'rgba(' + colors.line + ',' + (0.1 * (1 - dist / 118)).toFixed(3) + ')';
+                ctx.strokeStyle = 'rgba(' + colors.line + ',' + (0.11 * fade * fade).toFixed(3) + ')';
                 ctx.lineWidth = 0.6;
                 ctx.stroke();
               }
             }
           }
+
+          // 鼠标与附近点的连线
+          if (mouse.active) {
+            for (var c = 0; c < dots.length; c++) {
+              var q = dots[c];
+              var qx = q.x - mouse.x;
+              var qy = q.y - mouse.y;
+              var qd = Math.sqrt(qx * qx + qy * qy);
+              if (qd < 190) {
+                ctx.beginPath();
+                ctx.moveTo(q.x, q.y);
+                ctx.lineTo(mouse.x, mouse.y);
+                ctx.strokeStyle =
+                  'rgba(' + colors.line + ',' + (0.2 * (1 - qd / 190)).toFixed(3) + ')';
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+              }
+            }
+          }
+
+          // 点本身：深度 + 呼吸闪烁
+          for (var i = 0; i < dots.length; i++) {
+            var p = dots[i];
+            var pulse = 0.72 + 0.28 * Math.sin(t * p.twinkle + p.phase);
+            var alpha = p.alpha * pulse * (0.7 + p.z * 0.28);
+
+            if (p.z > 1.15) {
+              // 近景点带一点光晕
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(' + colors.dot + ',' + (alpha * 0.16).toFixed(3) + ')';
+              ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + colors.dot + ',' + alpha.toFixed(3) + ')';
+            ctx.fill();
+          }
         }
 
         function loop() {
-          draw();
+          step();
+          paint();
           window.requestAnimationFrame(loop);
         }
 
         window.addEventListener('resize', resize, { passive: true });
-        window.addEventListener('pointermove', function (event) {
-          mouse.x = event.clientX;
-          mouse.y = event.clientY;
-          mouse.active = true;
-        });
+        window.addEventListener(
+          'pointermove',
+          function (event) {
+            mouse.x = event.clientX;
+            mouse.y = event.clientY;
+            mouse.active = true;
+            if (spot && !spot.classList.contains('is-live')) {
+              spotState.x = event.clientX;
+              spotState.y = event.clientY;
+              spot.classList.add('is-live');
+            }
+          },
+          { passive: true }
+        );
         window.addEventListener('pointerleave', function () {
           mouse.active = false;
         });
 
         resize();
-        if (reduce) {
-          draw();
-          window.addEventListener('resize', draw, { passive: true });
-        } else {
-          loop();
-        }
+        loop();
       })();
     </script>
   </body>
