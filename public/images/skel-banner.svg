@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="sk-title sk-desc">
+  <title id="sk-title">SKEL · CET 测评工作台</title>
+  <desc id="sk-desc">SKEL 的自适应组卷与 AI 诊断测评平台品牌图。</desc>
+  <defs>
+    <linearGradient id="sk-bg" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0A1424"/>
+      <stop offset="1" stop-color="#0E2036"/>
+    </linearGradient>
+    <linearGradient id="sk-accent" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="0.55" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="sk-bar" x1="0" y1="0" x2="0" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="28" fill="url(#sk-bg)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="358.5" rx="27.25" fill="none" stroke="#23344B" stroke-width="1.5"/>
+
+  <g stroke="#4B6C93" stroke-width="1" opacity="0.12">
+    <path d="M0 90h1200M0 180h1200M0 270h1200"/>
+    <path d="M150 0v360M340 0v360M530 0v360M720 0v360M910 0v360M1100 0v360"/>
+  </g>
+
+  <g transform="translate(96 96)">
+    <rect width="12" height="12" rx="3" fill="url(#sk-accent)"/>
+    <rect x="0" y="20" width="12" height="12" rx="3" fill="url(#sk-accent)" opacity=".55"/>
+    <rect x="0" y="40" width="12" height="12" rx="3" fill="url(#sk-accent)" opacity=".28"/>
+  </g>
+
+  <text x="150" y="176" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, -apple-system, sans-serif" font-size="118" font-weight="650" letter-spacing="4">SKEL</text>
+  <text x="154" y="238" fill="#9CC0E4" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="32" font-weight="500" letter-spacing="3">CET 英语测评工作台</text>
+
+  <line x1="820" y1="96" x2="1112" y2="96" stroke="#2B3E57" stroke-width="1.5"/>
+
+  <g>
+    <rect x="820" y="128" width="292" height="12" rx="6" fill="#1B2C42"/>
+    <rect x="820" y="128" width="248" height="12" rx="6" fill="url(#sk-bar)"/>
+    <rect x="820" y="164" width="292" height="12" rx="6" fill="#1B2C42"/>
+    <rect x="820" y="164" width="186" height="12" rx="6" fill="url(#sk-bar)" opacity=".8"/>
+    <rect x="820" y="200" width="292" height="12" rx="6" fill="#1B2C42"/>
+    <rect x="820" y="200" width="122" height="12" rx="6" fill="url(#sk-bar)" opacity=".6"/>
+  </g>
+
+  <text x="820" y="256" fill="#7F97B5" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="20" letter-spacing="2">ADAPTIVE · AI DIAGNOSIS</text>
+</svg>

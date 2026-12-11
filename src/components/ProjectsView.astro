@@ -26,6 +26,18 @@ const postBase = `${base}/${seg}posts`;
       {
         projects.map((project, index) => (
           <article class="project-detail" id={project.id}>
+            {project.cover && (
+              <div class:list={['project-cover', project.coverTone === 'light' && 'project-cover--light']}>
+                <img
+                  src={`${base}${project.cover}`}
+                  alt={`${lang === 'zh' ? project.name : project.nameEn} — ${project.coverAlt}`}
+                  width="1200"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            )}
             <div class="detail-body">
               <div class="detail-head">
                 <span class="project-mark">{project.mark}</span>

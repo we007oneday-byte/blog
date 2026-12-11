@@ -183,6 +183,8 @@ export const projects = [
     linkLabel: '查看仓库',
     linkLabelEn: 'View repository',
     article: 'framedeck',
+    cover: '/images/framedeck-banner.svg',
+    coverAlt: 'FrameDeck 帧导台品牌图',
   },
   {
     id: 'softseek',
@@ -214,6 +216,9 @@ export const projects = [
     linkLabel: '查看仓库',
     linkLabelEn: 'View repository',
     article: 'softseek',
+    cover: '/images/softseek-banner.png',
+    coverAlt: 'SOFTSEEK 品牌字样',
+    coverTone: 'light',
   },
   {
     id: 'skel',
@@ -245,5 +250,7 @@ export const projects = [
     linkLabel: '私测中，暂不公开',
     linkLabelEn: 'Private test, not public',
     article: null,
+    cover: '/images/skel-banner.svg',
+    coverAlt: 'SKEL CET 测评工作台品牌图',
   },
 ];
