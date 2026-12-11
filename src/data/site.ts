@@ -1,6 +1,6 @@
 export const SITE = {
   name: 'PlanFox',
-  handle: 'PlanFox',
+  handle: 'we007oneday-byte',
   email: 'we007oneday@gmail.com',
   github: 'https://github.com/we007oneday-byte',
   avatar: '/blog/images/avatar.jpg',

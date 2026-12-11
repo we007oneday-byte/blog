@@ -7,13 +7,41 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = copy[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const role = lang === 'zh' ? '独立开发者' : 'Independent developer';
+const handle = SITE.handle ?? 'we007oneday-byte';
+const tagline = lang === 'zh' ? '把复杂的事，做得简单。' : 'Make complex things simple.';
 ---
 
-<section class="page-head">
-  <div class="container">
-    <span class="eyebrow">{lang === 'zh' ? 'PLANFOX' : 'PLANFOX'}</span>
-    <h1>{t.aboutPageTitle}</h1>
-    <p>{t.aboutPageDesc}</p>
+<section class="about-hero">
+  <div class="container about-hero-inner">
+    <div class="avatar-ring">
+      <img
+        class="about-avatar"
+        src={`${base}/images/avatar.jpg`}
+        alt="PlanFox"
+        width="128"
+        height="128"
+        loading="eager"
+      />
+    </div>
+
+    <div class="about-id">
+      <h1 class="about-name">PlanFox<span>.</span></h1>
+      <p class="about-handle">
+        <span>@{handle}</span>
+        <i class="about-handle-sep">·</i>
+        <span>{role}</span>
+      </p>
+      <p class="about-tag">{tagline}</p>
+
+      <div class="about-actions">
+        <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{t.contactBtn}</a>
+        <a class="btn btn-ghost" href={SITE.github} target="_blank" rel="noreferrer">
+          GitHub <span class="btn-arrow">↗</span>
+        </a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -23,27 +51,6 @@ const t = copy[lang];
       <div class="about-body">
         <p class="about-lead">{t.aboutLead}</p>
         {t.aboutBody.map((paragraph) => <p>{paragraph}</p>)}
-
-        <div class="contact-card">
-          <div>
-            <h3>{t.contactTitle}</h3>
-            <p>{t.contactDesc}</p>
-          </div>
-          <div class="contact-actions">
-            <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{t.contactBtn}</a>
-          </div>
-        </div>
-
-        <div class="contact-list">
-          <a href={`mailto:${SITE.email}`}>
-            <span class="detail-label">{t.emailLabel}</span>
-            <span>{SITE.email}</span>
-          </a>
-          <a href={SITE.github} target="_blank" rel="noreferrer">
-            <span class="detail-label">{t.githubLabel}</span>
-            <span>we007oneday-byte ↗</span>
-          </a>
-        </div>
       </div>
 
       <div class="about-side">
@@ -51,14 +58,29 @@ const t = copy[lang];
         <ul class="focus-list">
           {t.focus.map((item) => <li>{item}</li>)}
         </ul>
-        <img
-          class="about-avatar"
-          src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/images/avatar.jpg`}
-          alt="PlanFox"
-          width="120"
-          height="120"
-          loading="lazy"
-        />
+      </div>
+    </div>
+
+    <div class="about-contact">
+      <div class="contact-card">
+        <div>
+          <h3>{t.contactTitle}</h3>
+          <p>{t.contactDesc}</p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{t.contactBtn}</a>
+        </div>
+      </div>
+
+      <div class="contact-list">
+        <a href={`mailto:${SITE.email}`}>
+          <span class="detail-label">{t.emailLabel}</span>
+          <span>{SITE.email}</span>
+        </a>
+        <a href={SITE.github} target="_blank" rel="noreferrer">
+          <span class="detail-label">{t.githubLabel}</span>
+          <span>@{handle} ↗</span>
+        </a>
       </div>
     </div>
   </div>

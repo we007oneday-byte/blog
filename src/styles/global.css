@@ -1545,12 +1545,110 @@ button {
   gap: 20px;
 }
 
-.about-avatar {
-  width: 96px;
-  height: 96px;
+/* ---------------- about hero ---------------- */
+
+.about-hero {
+  padding: 44px 0 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.about-hero-inner {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+}
+
+.avatar-ring {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 3px;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #2563eb, #38bdf8 45%, #22d3ee 75%, #60a5fa);
+  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.18);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.avatar-ring:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.28);
+}
+
+.about-avatar {
+  display: block;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
   object-fit: cover;
+}
+
+.about-id {
+  min-width: 0;
+}
+
+.about-name {
+  font-size: clamp(38px, 5vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.about-name span {
+  color: var(--brand);
+}
+
+.about-handle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+}
+
+.about-handle span:first-child {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.about-handle-sep {
+  font-style: normal;
+  opacity: 0.5;
+}
+
+.about-tag {
+  margin-top: 12px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn-arrow {
+  display: inline-block;
+  transition: transform 150ms ease;
+}
+
+.about-actions .btn:hover .btn-arrow {
+  transform: translate(2px, -2px);
+}
+
+.about-contact {
+  margin-top: 44px;
+  padding-top: 34px;
+  border-top: 1px solid var(--border);
+}
+
+.about-contact .contact-card {
+  margin-top: 0;
 }
 
 .contact-actions {
@@ -1614,6 +1712,16 @@ html.theme-fallback * {
 /* ---------------- responsive ---------------- */
 
 @media (max-width: 860px) {
+  .about-hero-inner {
+    gap: 22px;
+  }
+
+  .about-avatar {
+    width: 96px;
+    height: 96px;
+    border-width: 2px;
+  }
+
   .featured-grid,
   .about-grid,
   .about-teaser {
@@ -1666,6 +1774,24 @@ html.theme-fallback * {
 
   .hero {
     padding: 52px 0 40px;
+  }
+
+  .about-hero {
+    padding: 30px 0 30px;
+  }
+
+  .about-hero-inner {
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .about-name {
+    font-size: 34px;
+  }
+
+  .about-avatar {
+    width: 76px;
+    height: 76px;
   }
 
   .post-row {
