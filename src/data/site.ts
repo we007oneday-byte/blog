@@ -77,7 +77,7 @@ export const copy = {
     heroTitleTop: 'Make complex things,',
     heroTitleAccent: 'feel simple.',
     heroCopy:
-      'This is PlanFox’s personal space for notes on local AI, desktop and mobile engineering, and product design. I care less about chasing trends and more about understanding a problem deeply — then building something that actually runs.',
+      "This is PlanFox's personal space for notes on local AI, desktop and mobile engineering, and product design. I care less about chasing trends and more about understanding a problem deeply — then building something that actually runs.",
     btnWriting: 'Read the notes',
     btnAbout: 'About me',
     metaOne: 'Independent building · Research',
@@ -94,7 +94,7 @@ export const copy = {
     aboutLead: 'Independent developer.',
     aboutBody: [
       'Three things take most of my time: an Android-native AI client, a local AI video workstation for Windows, and an English assessment platform I built for myself.',
-      'I care more about whether it actually runs than whether it looks finished. If a signal cannot be detected, the UI says unknown. If there is no real data, nothing gets faked. And I lean local-first: whatever can be computed on this machine does not get shipped to someone else’s server.',
+      "I care more about whether it actually runs than whether it looks finished. If a signal cannot be detected, the UI says unknown. If there is no real data, nothing gets faked. And I lean local-first: whatever can be computed on this machine does not get shipped to someone else's server.",
       'This site collects project progress, trade-offs, and the mistakes along the way. Slowly written, continuously updated.',
     ],
     focusLabel: 'FOCUS',
