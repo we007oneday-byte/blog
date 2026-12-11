@@ -112,6 +112,7 @@ const TRACK = {
     /* ---------- 歌词 ---------- */
 
     var lines = [];
+    var timed = [];
     var lyricIdx = -1;
     var lyricLoaded = false;
     var lyricShown = false;
@@ -153,12 +154,28 @@ const TRACK = {
     }
 
     function renderLine() {
+      if (!lyricBox) return;
+
+      /* 有 [mm:ss.xx] 时间轴就按真实时间走 */
+      if (timed.length) {
+        var t = audio.currentTime + 0.12;
+        var idx = -1;
+        for (var i = 0; i < timed.length; i++) {
+          if (timed[i].t <= t) idx = i;
+          else break;
+        }
+        if (idx < 0 || idx === lyricIdx) return;
+        lyricIdx = idx;
+        if (timed[idx].text) buildLine(timed[idx].text);
+        return;
+      }
+
       if (!lines.length || !audio.duration) return;
       var per = audio.duration / lines.length;
-      var idx = Math.min(lines.length - 1, Math.max(0, Math.floor(audio.currentTime / per)));
-      if (idx === lyricIdx) return;
-      lyricIdx = idx;
-      buildLine(lines[idx]);
+      var at = Math.min(lines.length - 1, Math.max(0, Math.floor(audio.currentTime / per)));
+      if (at === lyricIdx) return;
+      lyricIdx = at;
+      buildLine(lines[at]);
     }
 
     function loadLyrics() {
@@ -169,13 +186,31 @@ const TRACK = {
           return r.text();
         })
         .then(function (text) {
-          lines = text
-            .split(/\r?\n/)
-            .map(function (l) {
-              return l.replace(/^\[[^\]]*\]/, '').trim();
+          var out = [];
+          text.split(/\r?\n/).forEach(function (raw) {
+            var times = [];
+            var re = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+            var m;
+            while ((m = re.exec(raw))) {
+              var frac = m[3] ? parseInt((m[3] + '00').slice(0, 3), 10) : 0;
+              times.push(parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + frac / 1000);
+            }
+            if (!times.length) return;
+            var body = raw.replace(/\[[^\]]*\]/g, '').trim();
+            times.forEach(function (t) {
+              out.push({ t: t, text: body });
+            });
+          });
+          out.sort(function (a, b) {
+            return a.t - b.t;
+          });
+          timed = out;
+          lines = out
+            .filter(function (x) {
+              return x.text;
             })
-            .filter(function (l) {
-              return l && l.charAt(0) !== '[' && !/^(作词|作曲|编曲|混音|母带|Lyrics|Composer)/i.test(l);
+            .map(function (x) {
+              return x.text;
             });
           renderLine();
         })
