@@ -9,20 +9,18 @@ interface Props {
 const { lang } = Astro.props;
 const t = copy[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const home = lang === 'zh' ? `${base}/` : `${base}/en/`;
-const postBase = lang === 'zh' ? `${base}/posts` : `${base}/en/posts`;
+const seg = lang === 'zh' ? '' : 'en/';
+const home = `${base}/${seg}`;
+const postBase = `${base}/${seg}posts`;
+const projectHref = `${base}/${seg}projects/`;
+const aboutHref = `${base}/${seg}about/`;
 
 const all = await getCollection('posts', ({ id }) => id.startsWith(`${lang}/`));
 const posts = all
-  .map((entry) => ({
-    ...entry,
-    slug: entry.id.replace(`${lang}/`, ''),
-  }))
-  .sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+  .map((entry) => ({ ...entry, slug: entry.id.replace(`${lang}/`, '') }))
+  .sort((a, b) => a.data.order - b.data.order || (a.data.date < b.data.date ? 1 : -1));
 
-const featured = posts.filter((p) => p.data.featured).slice(0, 2);
-const categories = ['all', 'engineering', 'localai', 'product', 'projects', 'notes'] as const;
-const catLabel = (key: string) => (t.categories as Record<string, string>)[key] ?? key;
+const featured = posts.filter((p) => p.data.featured).slice(0, 4);
 ---
 
 <section class="hero" id="top">
@@ -31,8 +29,8 @@ const catLabel = (key: string) => (t.categories as Record<string, string>)[key] 
     <h1>{t.heroTitleTop}<br /><span class="accent">{t.heroTitleAccent}</span></h1>
     <p class="hero-copy">{t.heroCopy}</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#writing">{t.btnWriting}</a>
-      <a class="btn btn-ghost" href="#about">{t.btnAbout}</a>
+      <a class="btn btn-primary" href={`${postBase}/`}>{t.btnWriting}</a>
+      <a class="btn btn-ghost" href={aboutHref}>{t.btnAbout}</a>
     </div>
     <div class="hero-meta">
       <span><i></i>{t.metaOne}</span>
@@ -52,6 +50,7 @@ const catLabel = (key: string) => (t.categories as Record<string, string>)[key] 
         <h2 class="section-title">{t.featuredTitle}</h2>
         <p class="section-desc">{t.featuredDesc}</p>
       </div>
+      <a class="section-link" href={`${postBase}/`}>{t.viewAllArticles} →</a>
     </div>
 
     <div class="featured-grid">
@@ -76,81 +75,6 @@ const catLabel = (key: string) => (t.categories as Record<string, string>)[key] 
   </div>
 </section>
 
-<section class="section" id="writing">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title">{t.archiveTitle}</h2>
-        <p class="section-desc">{t.archiveDesc}</p>
-      </div>
-    </div>
-
-    <div class="archive-tools">
-      <div class="filters" id="filters" role="group" aria-label={lang === 'zh' ? '分类筛选' : 'Filter by category'}>
-        {
-          categories.map((key) => (
-            <button
-              class:list={['filter-btn', { 'is-active': key === 'all' }]}
-              type="button"
-              data-category={key}
-            >
-              {catLabel(key)}
-            </button>
-          ))
-        }
-      </div>
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="m20 20-3.6-3.6"></path>
-        </svg>
-        <input
-          id="searchInput"
-          type="search"
-          placeholder={t.searchPlaceholder}
-          aria-label={t.searchPlaceholder}
-          autocomplete="off"
-        />
-      </div>
-    </div>
-
-    <div class="post-list" id="postList">
-      {
-        posts.map((post) => (
-          <a
-            class="post-row"
-            href={`${postBase}/${post.slug}/`}
-            data-category={post.data.category}
-            data-search={`${post.data.title} ${post.data.summary} ${post.data.tags.join(' ')}`.toLowerCase()}
-          >
-            <div class="post-date-cell">
-              <div class="post-date">{post.data.date}</div>
-              <div class="post-cat">{catLabel(post.data.category)}</div>
-            </div>
-            <div>
-              <h4>{post.data.title}</h4>
-              <p>{post.data.summary}</p>
-              <div class="post-meta">
-                <span>
-                  {t.readTime} {post.data.read} {t.minutes}
-                </span>
-                <span>·</span>
-                {post.data.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}
-              </div>
-            </div>
-            <span class="post-arrow" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14m-6-6 6 6-6 6"></path>
-              </svg>
-            </span>
-          </a>
-        ))
-      }
-    </div>
-    <p class="empty-state" id="emptyState">{t.emptyState}</p>
-  </div>
-</section>
-
 <section class="section" id="projects">
   <div class="container">
     <div class="section-head">
@@ -158,12 +82,13 @@ const catLabel = (key: string) => (t.categories as Record<string, string>)[key] 
         <h2 class="section-title">{t.projectsTitle}</h2>
         <p class="section-desc">{t.projectsDesc}</p>
       </div>
+      <a class="section-link" href={projectHref}>{t.viewAllProjects} →</a>
     </div>
 
     <div class="project-grid">
       {
         projects.map((project) => (
-          <article class="project-card">
+          <a class="project-card" href={`${projectHref}#${project.id}`}>
             <div class="project-top">
               <span class="project-mark">{project.mark}</span>
               <span class="project-state">
@@ -172,20 +97,13 @@ const catLabel = (key: string) => (t.categories as Record<string, string>)[key] 
               </span>
             </div>
             <h3>{lang === 'zh' ? project.name : project.nameEn}</h3>
+            <p class="project-tagline">{lang === 'zh' ? project.tagline : project.taglineEn}</p>
             <p>{lang === 'zh' ? project.desc : project.descEn}</p>
             <div class="project-foot">
               <span class="project-stack">{project.stack}</span>
-              {project.link ? (
-                <a class="project-link" href={project.link} target="_blank" rel="noreferrer">
-                  {lang === 'zh' ? project.linkLabel : project.linkLabelEn} ↗
-                </a>
-              ) : (
-                <span class="project-link is-disabled">
-                  {lang === 'zh' ? project.linkLabel : project.linkLabelEn}
-                </span>
-              )}
+              <span class="project-link">{lang === 'zh' ? '详情' : 'Details'} ↗</span>
             </div>
-          </article>
+          </a>
         ))
       }
     </div>
@@ -194,74 +112,19 @@ const catLabel = (key: string) => (t.categories as Record<string, string>)[key] 
 
 <section class="section" id="about">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <h2 class="section-title">{t.aboutTitle}</h2>
-      </div>
-    </div>
-
-    <div class="about-grid">
-      <div class="about-body">
-        <p class="about-lead">{t.aboutLead}</p>
-        {t.aboutBody.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
+    <div class="about-teaser">
       <div>
         <span class="eyebrow">{t.focusLabel}</span>
-        <ul class="focus-list">
-          {t.focus.map((item) => <li>{item}</li>)}
-        </ul>
+        <h2 class="section-title about-title">{t.aboutTitle}</h2>
+        <p class="about-lead">{t.aboutLead}</p>
+        <p class="about-snippet">{t.aboutBody[1]}</p>
       </div>
+      <ul class="focus-list">
+        {t.focus.map((item) => <li>{item}</li>)}
+      </ul>
     </div>
-
-    <div class="contact-card">
-      <div>
-        <h3>{t.contactTitle}</h3>
-        <p>{t.contactDesc}</p>
-      </div>
-      <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{t.contactBtn}</a>
+    <div class="about-cta">
+      <a class="btn btn-ghost" href={aboutHref}>{t.moreAbout} →</a>
     </div>
   </div>
 </section>
-
-<script is:inline>
-  (function () {
-    var list = document.getElementById('postList');
-    var filters = document.getElementById('filters');
-    var input = document.getElementById('searchInput');
-    var empty = document.getElementById('emptyState');
-    if (!list || !filters) return;
-
-    var activeCategory = 'all';
-    var query = '';
-
-    function apply() {
-      var rows = list.querySelectorAll('.post-row');
-      var visible = 0;
-      rows.forEach(function (row) {
-        var okCat = activeCategory === 'all' || row.dataset.category === activeCategory;
-        var okQuery = !query || row.dataset.search.indexOf(query) !== -1;
-        var show = okCat && okQuery;
-        row.style.display = show ? '' : 'none';
-        if (show) visible++;
-      });
-      if (empty) empty.style.display = visible ? 'none' : 'block';
-    }
-
-    filters.addEventListener('click', function (event) {
-      var btn = event.target.closest('[data-category]');
-      if (!btn) return;
-      activeCategory = btn.dataset.category;
-      filters.querySelectorAll('[data-category]').forEach(function (el) {
-        el.classList.toggle('is-active', el === btn);
-      });
-      apply();
-    });
-
-    if (input) {
-      input.addEventListener('input', function () {
-        query = input.value.trim().toLowerCase();
-        apply();
-      });
-    }
-  })();
-</script>

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostsIndex from '../../components/PostsIndex.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base
+  lang="zh"
+  title="文章 · PlanFox"
+  description="项目详解、架构设计与开发笔记：本地 AI、桌面与移动端工程。"
+  altHref={`${base}/en/posts/`}
+  active="writing"
+>
+  <PostsIndex lang="zh" />
+</Base>

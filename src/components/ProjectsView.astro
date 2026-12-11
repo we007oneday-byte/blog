@@ -1,0 +1,78 @@
+---
+import { projects, copy } from '../data/site';
+
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const seg = lang === 'zh' ? '' : 'en/';
+const postBase = `${base}/${seg}posts`;
+---
+
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">{lang === 'zh' ? 'BUILDING' : 'BUILDING'}</span>
+    <h1>{t.projectsPageTitle}</h1>
+    <p>{t.projectsPageDesc}</p>
+  </div>
+</section>
+
+<section class="section section--flush">
+  <div class="container">
+    <div class="detail-list">
+      {
+        projects.map((project, index) => (
+          <article class="project-detail" id={project.id}>
+            <div class="detail-body">
+              <div class="detail-head">
+                <span class="project-mark">{project.mark}</span>
+                <span class="detail-index">0{index + 1}</span>
+              </div>
+              <h2>{lang === 'zh' ? project.name : project.nameEn}</h2>
+              <p class="detail-tagline">
+                {lang === 'zh' ? project.tagline : project.taglineEn}
+              </p>
+              <p class="detail-desc">{lang === 'zh' ? project.desc : project.descEn}</p>
+              <ul class="detail-points">
+                {(lang === 'zh' ? project.points : project.pointsEn).map((point) => <li>{point}</li>)}
+              </ul>
+              <div class="detail-actions">
+                {project.link ? (
+                  <a class="btn btn-primary" href={project.link} target="_blank" rel="noreferrer">
+                    {lang === 'zh' ? project.linkLabel : project.linkLabelEn} ↗
+                  </a>
+                ) : (
+                  <span class="btn btn-ghost is-disabled">
+                    {lang === 'zh' ? project.linkLabel : project.linkLabelEn}
+                  </span>
+                )}
+                {project.article && (
+                  <a class="btn btn-ghost" href={`${postBase}/${project.article}/`}>
+                    {lang === 'zh' ? '阅读项目详解' : 'Read the deep dive'}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <aside class="detail-side">
+              <div>
+                <span class="detail-label">{t.statusLabel}</span>
+                <p class="detail-value">
+                  <i></i>
+                  {lang === 'zh' ? project.status : project.statusEn}
+                </p>
+              </div>
+              <div>
+                <span class="detail-label">{t.stackLabel}</span>
+                <p class="detail-stack">{project.stack}</p>
+              </div>
+            </aside>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

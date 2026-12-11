@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectsView from '../../components/ProjectsView.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base
+  lang="zh"
+  title="项目 · PlanFox"
+  description="FrameDeck、SOFTSEEK 与 SKEL：三个项目的定位、技术栈与当前进度。"
+  altHref={`${base}/en/projects/`}
+  active="projects"
+>
+  <ProjectsView lang="zh" />
+</Base>

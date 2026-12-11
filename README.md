@@ -22,18 +22,27 @@ npm run preview   # 预览构建结果
 
 ```text
 src/
-├─ components/HomeView.astro   首页（Hero / 精选 / 归档 / 项目 / 关于）
+├─ components/
+│  ├─ HomeView.astro           首页：Hero / 精选文章 / 项目入口 / 关于导语
+│  ├─ PostsIndex.astro         文章列表：分类筛选 + 搜索
+│  ├─ ProjectsView.astro       项目页：定位、技术栈、进度、要点
+│  └─ AboutView.astro          关于页：自我介绍、关注领域、邮箱
 ├─ content/posts/
 │  ├─ zh/                      中文文章（Markdown）
 │  └─ en/                      英文文章（Markdown，文件名与中文保持一致）
 ├─ data/site.ts                站点信息、界面文案、项目数据（中英双语）
-├─ layouts/Base.astro          页面骨架、导航、主题切换、页脚
+├─ layouts/Base.astro          页面骨架、悬浮导航、主题切换、粒子背景、页脚
 ├─ pages/
 │  ├─ index.astro              中文首页
+│  ├─ posts/index.astro        中文文章列表
 │  ├─ posts/[slug].astro       中文文章页
-│  └─ en/                      英文首页与文章页
+│  ├─ projects/index.astro     中文项目页
+│  ├─ about/index.astro        中文关于页
+│  └─ en/                      对应英文页面
 └─ styles/global.css           设计令牌与全部样式
 ```
+
+页面之间不重复堆内容：首页只做导入（Hero + 精选 + 项目入口 + 关于导语），文章详情在文章页，项目详解在项目页，个人信息与邮箱在关于页。
 
 `public/images/` 存放头像与文章配图；原素材放在本机的 `BlogAsstes/` 与 `FrameDeck平台算法文章文件/`，不进入仓库。
 

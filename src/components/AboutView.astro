@@ -1,0 +1,65 @@
+---
+import { SITE, copy } from '../data/site';
+
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+---
+
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">{lang === 'zh' ? 'PLANFOX' : 'PLANFOX'}</span>
+    <h1>{t.aboutPageTitle}</h1>
+    <p>{t.aboutPageDesc}</p>
+  </div>
+</section>
+
+<section class="section section--flush">
+  <div class="container">
+    <div class="about-grid about-grid--page">
+      <div class="about-body">
+        <p class="about-lead">{t.aboutLead}</p>
+        {t.aboutBody.map((paragraph) => <p>{paragraph}</p>)}
+
+        <div class="contact-card">
+          <div>
+            <h3>{t.contactTitle}</h3>
+            <p>{t.contactDesc}</p>
+          </div>
+          <div class="contact-actions">
+            <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{t.contactBtn}</a>
+          </div>
+        </div>
+
+        <div class="contact-list">
+          <a href={`mailto:${SITE.email}`}>
+            <span class="detail-label">{t.emailLabel}</span>
+            <span>{SITE.email}</span>
+          </a>
+          <a href={SITE.github} target="_blank" rel="noreferrer">
+            <span class="detail-label">{t.githubLabel}</span>
+            <span>we007oneday-byte ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="about-side">
+        <span class="eyebrow">{t.focusLabel}</span>
+        <ul class="focus-list">
+          {t.focus.map((item) => <li>{item}</li>)}
+        </ul>
+        <img
+          class="about-avatar"
+          src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/images/avatar.jpg`}
+          alt="PlanFox"
+          width="120"
+          height="120"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </div>
+</section>

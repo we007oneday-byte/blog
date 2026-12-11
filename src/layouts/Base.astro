@@ -13,12 +13,13 @@ interface Props {
 const { lang, title, description, altHref, active = 'home' } = Astro.props;
 const t = copy[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const home = lang === 'zh' ? `${base}/` : `${base}/en/`;
+const seg = lang === 'zh' ? '' : 'en/';
+const home = `${base}/${seg}`;
 const navItems = [
-  { key: 'home', label: t.nav.home, href: `${home}#top` },
-  { key: 'writing', label: t.nav.writing, href: `${home}#writing` },
-  { key: 'projects', label: t.nav.projects, href: `${home}#projects` },
-  { key: 'about', label: t.nav.about, href: `${home}#about` },
+  { key: 'home', label: t.nav.home, href: home },
+  { key: 'writing', label: t.nav.writing, href: `${base}/${seg}posts/` },
+  { key: 'projects', label: t.nav.projects, href: `${base}/${seg}projects/` },
+  { key: 'about', label: t.nav.about, href: `${base}/${seg}about/` },
 ];
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -54,22 +55,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     </script>
   </head>
   <body>
+    <canvas id="particles" aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">{lang === 'zh' ? '跳到正文' : 'Skip to content'}</a>
 
     <header class="site-header">
-      <div class="container header-inner">
+      <div class="header-inner">
         <a class="brand" href={home}>
-          <img src={`${base}/images/avatar.jpg`} alt="" width="28" height="28" loading="eager" />
+          <img src={`${base}/images/avatar.jpg`} alt="" width="26" height="26" loading="eager" />
           <span>{SITE.name}</span>
         </a>
 
         <nav class="nav" aria-label={lang === 'zh' ? '主导航' : 'Main navigation'}>
           {
             navItems.map((item) => (
-              <a
-                href={item.href}
-                class:list={{ 'is-active': active === item.key }}
-              >
+              <a href={item.href} class:list={{ 'is-active': active === item.key }}>
                 {item.label}
               </a>
             ))
@@ -110,7 +109,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         <div class="footer-links">
           <a href={SITE.github} target="_blank" rel="noreferrer">GitHub ↗</a>
           <a href={`mailto:${SITE.email}`}>Email ↗</a>
-          <a href={`${home}#top`}>{lang === 'zh' ? '回到顶部 ↑' : 'Back to top ↑'}</a>
+          <a href={home}>{lang === 'zh' ? '回到首页 ↑' : 'Back home ↑'}</a>
         </div>
       </div>
     </footer>
@@ -189,6 +188,127 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
               root.classList.remove('theme-switching');
             });
           });
+        }
+      })();
+    </script>
+
+    <script is:inline>
+      (function () {
+        var canvas = document.getElementById('particles');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var dots = [];
+        var width = 0;
+        var height = 0;
+        var dpr = 1;
+        var mouse = { x: -9999, y: -9999, active: false };
+
+        function palette() {
+          return document.documentElement.dataset.theme === 'dark'
+            ? { dot: '96, 165, 250', line: '96, 165, 250' }
+            : { dot: '37, 99, 235', line: '37, 99, 235' };
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          canvas.style.width = width + 'px';
+          canvas.style.height = height + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          var count = Math.round(Math.min(96, Math.max(28, (width * height) / 20000)));
+          dots = [];
+          for (var i = 0; i < count; i++) {
+            dots.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              vx: (Math.random() - 0.5) * 0.22,
+              vy: (Math.random() - 0.5) * 0.22,
+              r: Math.random() * 1.5 + 0.7,
+            });
+          }
+        }
+
+        function draw() {
+          var colors = palette();
+          ctx.clearRect(0, 0, width, height);
+
+          for (var i = 0; i < dots.length; i++) {
+            var p = dots[i];
+            if (!reduce) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < -20) p.x = width + 20;
+              if (p.x > width + 20) p.x = -20;
+              if (p.y < -20) p.y = height + 20;
+              if (p.y > height + 20) p.y = -20;
+            }
+
+            if (mouse.active) {
+              var dxm = p.x - mouse.x;
+              var dym = p.y - mouse.y;
+              var dm = Math.sqrt(dxm * dxm + dym * dym);
+              if (dm < 160 && dm > 0.001) {
+                var push = (160 - dm) / 160 * 0.6;
+                p.x += (dxm / dm) * push;
+                p.y += (dym / dm) * push;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(mouse.x, mouse.y);
+                ctx.strokeStyle = 'rgba(' + colors.line + ',' + (0.16 * (1 - dm / 160)).toFixed(3) + ')';
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+              }
+            }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + colors.dot + ',0.34)';
+            ctx.fill();
+          }
+
+          for (var a = 0; a < dots.length; a++) {
+            for (var b = a + 1; b < dots.length; b++) {
+              var dx = dots[a].x - dots[b].x;
+              var dy = dots[a].y - dots[b].y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 118) {
+                ctx.beginPath();
+                ctx.moveTo(dots[a].x, dots[a].y);
+                ctx.lineTo(dots[b].x, dots[b].y);
+                ctx.strokeStyle = 'rgba(' + colors.line + ',' + (0.1 * (1 - dist / 118)).toFixed(3) + ')';
+                ctx.lineWidth = 0.6;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        function loop() {
+          draw();
+          window.requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('resize', resize, { passive: true });
+        window.addEventListener('pointermove', function (event) {
+          mouse.x = event.clientX;
+          mouse.y = event.clientY;
+          mouse.active = true;
+        });
+        window.addEventListener('pointerleave', function () {
+          mouse.active = false;
+        });
+
+        resize();
+        if (reduce) {
+          draw();
+          window.addEventListener('resize', draw, { passive: true });
+        } else {
+          loop();
         }
       })();
     </script>

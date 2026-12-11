@@ -11,6 +11,7 @@ const posts = defineCollection({
     featured: z.boolean().default(false),
     summary: z.string(),
     read: z.number().default(8),
+    order: z.number().default(99),
   }),
 });
 
