@@ -662,38 +662,102 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       });
     }
 
-    function fetchLocation() {
+    /* 位置靠第三方 IP 库，单家随时可能被挡/限流，所以按顺序挨个试，并缓存一次会话 */
+    var GEO_KEY = 'planfox-geo';
+    var GEO_TTL = 30 * 60 * 1000;
+
+    function readGeoCache() {
+      try {
+        var raw = sessionStorage.getItem(GEO_KEY);
+        if (!raw) return null;
+        var o = JSON.parse(raw);
+        if (!o || !o.v || !o.v.ip || Date.now() - o.at > GEO_TTL) return null;
+        return o.v;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeGeoCache(v) {
+      try {
+        sessionStorage.setItem(GEO_KEY, JSON.stringify({ at: Date.now(), v: v }));
+      } catch (e) {}
+    }
+
+    function fetchWithTimeout(url, ms) {
       var ctrl = 'AbortController' in window ? new AbortController() : null;
       var timer = setTimeout(function () {
         if (ctrl) ctrl.abort();
-      }, 2600);
-      function done() {
-        clearTimeout(timer);
-      }
-      return fetch('https://ipwho.is/', { signal: ctrl ? ctrl.signal : undefined })
+      }, ms);
+      return fetch(url, {
+        signal: ctrl ? ctrl.signal : undefined,
+        cache: 'no-store',
+        credentials: 'omit',
+        mode: 'cors',
+      })
         .then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
           return r.json();
         })
         .then(function (d) {
-          done();
-          if (!d || d.success === false || !d.ip) throw new Error('bad');
-          return { ip: d.ip, country: d.country || '', region: d.region || '', city: d.city || '' };
-        })
-        .catch(function () {
-          return fetch('https://ipapi.co/json/')
-            .then(function (r) {
-              return r.json();
-            })
-            .then(function (d) {
-              done();
-              if (!d || !d.ip) throw new Error('bad');
-              return { ip: d.ip, country: d.country_name || '', region: d.region || '', city: d.city || '' };
-            })
-            .catch(function () {
-              done();
-              return null;
-            });
+          clearTimeout(timer);
+          return d;
         });
+    }
+
+    var GEO_PROVIDERS = [
+      {
+        url: 'https://ipwho.is/',
+        ms: 4200,
+        pick: function (d) {
+          if (!d || d.success === false || !d.ip) return null;
+          return { ip: d.ip, country: d.country, region: d.region, city: d.city };
+        },
+      },
+      {
+        url: 'https://ipinfo.io/json',
+        ms: 3000,
+        pick: function (d) {
+          if (!d || !d.ip) return null;
+          return { ip: d.ip, country: d.country, region: d.region, city: d.city };
+        },
+      },
+      {
+        url: 'https://ipapi.co/json/',
+        ms: 3000,
+        pick: function (d) {
+          if (!d || !d.ip || d.error) return null;
+          return { ip: d.ip, country: d.country_name, region: d.region, city: d.city };
+        },
+      },
+      {
+        url: 'https://api.ipify.org?format=json',
+        ms: 2500,
+        pick: function (d) {
+          if (!d || !d.ip) return null;
+          return { ip: d.ip };
+        },
+      },
+    ];
+
+    function fetchLocation() {
+      var cached = readGeoCache();
+      if (cached) return Promise.resolve(cached);
+
+      var chain = Promise.reject(new Error('start'));
+      GEO_PROVIDERS.forEach(function (p) {
+        chain = chain.catch(function () {
+          return fetchWithTimeout(p.url, p.ms).then(function (d) {
+            var v = p.pick(d);
+            if (!v || !v.ip) throw new Error('empty');
+            writeGeoCache(v);
+            return v;
+          });
+        });
+      });
+      return chain.catch(function () {
+        return null;
+      });
     }
 
     function maskIp(ip) {
