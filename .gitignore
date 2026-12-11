@@ -9,3 +9,6 @@ Thumbs.db
 # 本地素材与草稿（不进入仓库）
 BlogAsstes/
 FrameDeck平台算法文章文件/
+
+# AT 实验前备份
+.backup/

@@ -1,0 +1,276 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="at-intro" id="atIntro" aria-hidden="true">
+  <div class="at-stage">
+    <div class="at-orb" id="atOrb">
+      <span class="at-halo"></span>
+      <img class="at-avatar" src={`${base}/images/avatar.jpg`} alt="" width="120" height="120" />
+      <svg class="at-ring" viewBox="0 0 132 132">
+        <defs>
+          <linearGradient id="atGrad" x1="0" y1="0" x2="132" y2="132" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2563eb"></stop>
+            <stop offset="0.55" stop-color="#38bdf8"></stop>
+            <stop offset="1" stop-color="#9a6bff"></stop>
+          </linearGradient>
+        </defs>
+        <circle class="at-track" cx="66" cy="66" r="60" pathLength="1"></circle>
+        <circle class="at-arc" cx="66" cy="66" r="60" pathLength="1" stroke="url(#atGrad)"></circle>
+      </svg>
+    </div>
+  </div>
+  <div class="at-trace" id="atTrace"></div>
+</div>
+
+<style>
+  .at-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    transition: opacity 420ms ease;
+  }
+
+  .at-intro::before {
+    content: '';
+    position: absolute;
+    inset: -15%;
+    background: radial-gradient(closest-side at 50% 48%, rgba(56, 189, 248, 0.18), transparent 72%);
+    opacity: 0;
+    animation: at-halo-glow 1500ms 520ms ease-out forwards;
+  }
+
+  .at-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 132px;
+    height: 132px;
+  }
+
+  .at-orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 132px;
+    height: 132px;
+    transition: opacity 380ms ease, transform 460ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .at-orb.is-out {
+    opacity: 0;
+    transform: scale(0.68);
+  }
+
+  .at-halo {
+    position: absolute;
+    inset: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.3), transparent 68%);
+    filter: blur(10px);
+    opacity: 0;
+    animation: at-halo-in 900ms 200ms ease forwards;
+  }
+
+  .at-avatar {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(0.88);
+    box-shadow:
+      0 0 0 1px rgba(37, 99, 235, 0.22),
+      0 18px 44px -20px rgba(12, 34, 74, 0.6);
+    animation: at-portrait 2600ms 100ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }
+
+  .at-ring {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+    overflow: visible;
+  }
+
+  .at-track,
+  .at-arc {
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .at-track {
+    stroke: var(--brand);
+    stroke-width: 1;
+    opacity: 0;
+    animation: at-track-in 700ms 540ms ease forwards;
+  }
+
+  .at-arc {
+    stroke-width: 2.6;
+    filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.8));
+    animation: at-arc-draw 1000ms cubic-bezier(0.45, 0.05, 0.3, 1) 550ms forwards;
+  }
+
+  .at-trace {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    transform: translate(-50%, -68px);
+    border-radius: 2px;
+    opacity: 0;
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.92), rgba(56, 189, 248, 0.92));
+    box-shadow:
+      0 0 12px rgba(56, 189, 248, 0.9),
+      0 0 34px rgba(37, 99, 235, 0.5);
+    transition:
+      width 320ms cubic-bezier(0.22, 0.61, 0.36, 1),
+      opacity 200ms linear,
+      transform 220ms linear,
+      left 540ms cubic-bezier(0.3, 0, 0.12, 1),
+      top 540ms cubic-bezier(0.3, 0, 0.12, 1),
+      height 540ms cubic-bezier(0.3, 0, 0.12, 1),
+      border-radius 540ms ease;
+  }
+
+  .at-trace.is-live {
+    width: 240px;
+    opacity: 1;
+  }
+
+  @keyframes at-portrait {
+    0% {
+      opacity: 0;
+      transform: scale(0.88);
+    }
+    16% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+    24% {
+      transform: scale(1);
+    }
+    44% {
+      transform: scale(1.045);
+    }
+    60% {
+      transform: scale(1);
+    }
+    78% {
+      transform: scale(1.035);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes at-halo-in {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes at-halo-glow {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes at-track-in {
+    to {
+      opacity: 0.16;
+    }
+  }
+
+  @keyframes at-arc-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var intro = document.getElementById('atIntro');
+    if (!intro) return;
+
+    var KEY = 'planfox-at-intro';
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seen = false;
+    try {
+      seen = sessionStorage.getItem(KEY) === '1';
+    } catch (e) {}
+
+    /* 调试用：?at-force 强制播放，忽略系统降级与本次会话已播标记 */
+    if (/(\?|&)at-force/.test(window.location.search)) {
+      reduce = false;
+      seen = false;
+    }
+
+    var revealed = false;
+
+    /* 先行放行正文入场动画，让内容和开场图层交叉溶解 */
+    function reveal() {
+      if (revealed) return;
+      revealed = true;
+      window.__atIntroDone = true;
+      window.dispatchEvent(new Event('at:intro-done'));
+    }
+
+    function done() {
+      reveal();
+      try {
+        sessionStorage.setItem(KEY, '1');
+      } catch (e) {}
+      if (intro.parentNode) intro.parentNode.removeChild(intro);
+      document.documentElement.classList.remove('at-playing');
+    }
+
+    if (reduce || seen) {
+      if (intro.parentNode) intro.parentNode.removeChild(intro);
+      reveal();
+      return;
+    }
+
+    window.__atIntro = true;
+    document.documentElement.classList.add('at-playing');
+
+    var orb = document.getElementById('atOrb');
+    var trace = document.getElementById('atTrace');
+
+    /* 环画满：线条从环顶脱出 */
+    setTimeout(function () {
+      if (orb) orb.classList.add('is-out');
+      if (trace) trace.classList.add('is-live');
+    }, 1520);
+
+    /* 线条上移到导航位置并展开成胶囊 */
+    setTimeout(function () {
+      var nav = document.querySelector('.header-inner');
+      if (!nav || !trace) return;
+      var r = nav.getBoundingClientRect();
+      trace.style.transform = 'translate(0, 0)';
+      trace.style.left = r.left + 'px';
+      trace.style.top = r.top + 'px';
+      trace.style.width = r.width + 'px';
+      trace.style.height = r.height + 'px';
+      trace.style.borderRadius = r.height / 2 + 'px';
+      trace.style.opacity = '0.85';
+    }, 1820);
+
+    /* 整层淡出：线条正好压在真实导航上，交叉溶解成导航 */
+    setTimeout(function () {
+      intro.style.opacity = '0';
+      reveal();
+    }, 2380);
+
+    setTimeout(done, 2820);
+  })();
+</script>

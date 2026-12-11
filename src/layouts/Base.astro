@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AtIntro from '../components/AtIntro.astro';
 import { SITE, copy } from '../data/site';
 
 interface Props {
@@ -8,9 +9,10 @@ interface Props {
   description: string;
   altHref: string;
   active?: 'home' | 'writing' | 'projects' | 'about' | 'post';
+  intro?: boolean;
 }
 
-const { lang, title, description, altHref, active = 'home' } = Astro.props;
+const { lang, title, description, altHref, active = 'home', intro = false } = Astro.props;
 const t = copy[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const seg = lang === 'zh' ? '' : 'en/';
@@ -55,6 +57,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     </script>
   </head>
   <body>
+    {intro && <AtIntro />}
     <div class="bg-aurora" aria-hidden="true">
       <span class="aurora aurora--a"></span>
       <span class="aurora aurora--b"></span>
@@ -528,13 +531,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         );
 
         /* 先让初始态落地一帧，再开始观察，入场动画才不会被浏览器合并掉 */
-        requestAnimationFrame(function () {
+        function boot() {
           requestAnimationFrame(function () {
-            nodes.forEach(function (el) {
-              io.observe(el);
+            requestAnimationFrame(function () {
+              nodes.forEach(function (el) {
+                io.observe(el);
+              });
             });
           });
-        });
+        }
+
+        if (window.__atIntro && !window.__atIntroDone) {
+          window.addEventListener('at:intro-done', boot, { once: true });
+        } else {
+          boot();
+        }
       })();
     </script>
   </body>
