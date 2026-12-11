@@ -13,7 +13,7 @@ interface Props {
   intro?: boolean;
 }
 
-const { lang, title, description, altHref, active = 'home', intro = false } = Astro.props;
+const { lang, title, description, altHref, active = 'home', intro = true } = Astro.props;
 const t = copy[lang];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const seg = lang === 'zh' ? '' : 'en/';

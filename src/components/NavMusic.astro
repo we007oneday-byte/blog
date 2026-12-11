@@ -422,6 +422,7 @@ const TRACK = {
     }
 
     function start(withFade) {
+      audio.muted = false;
       audio
         .play()
         .then(function () {
@@ -435,6 +436,34 @@ const TRACK = {
         .catch(function () {
           paint(false);
         });
+    }
+
+    /* 自动起播：浏览器策略几乎都会拦，拦下就等第一次交互（点击/按键/滚动/触摸）再起播 */
+    function autoplay() {
+      audio.muted = false;
+      audio.volume = VOLUME;
+      audio
+        .play()
+        .then(function () {
+          paint(true);
+        })
+        .catch(function () {
+          paint(false);
+          armUnlock();
+        });
+    }
+
+    function armUnlock() {
+      var evts = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+      var go = function () {
+        evts.forEach(function (t) {
+          window.removeEventListener(t, go);
+        });
+        if (wanted && audio.paused) start(true);
+      };
+      evts.forEach(function (t) {
+        window.addEventListener(t, go, { passive: true, once: true });
+      });
     }
 
     if (btn) {
@@ -452,14 +481,8 @@ const TRACK = {
       });
     }
 
-    /* 被拦截时，任意一次点击/按键后补上 */
-    function unlock() {
-      if (wanted && audio.paused) start(false);
-      document.removeEventListener('pointerdown', unlock);
-      document.removeEventListener('keydown', unlock);
-    }
-    document.addEventListener('pointerdown', unlock, { once: true });
-    document.addEventListener('keydown', unlock, { once: true });
+    /* 被拦截时，任意一次交互后补上 */
+    armUnlock();
 
     /* 站内跳转前把音量收掉，避免硬切 */
     document.addEventListener(
@@ -492,7 +515,7 @@ const TRACK = {
             audio.currentTime = resumeAt;
           } catch (e) {}
         }
-        if (wanted) start(true);
+        if (wanted) autoplay();
       },
       { once: true }
     );
@@ -513,7 +536,7 @@ const TRACK = {
       window.addEventListener(
         'at:intro-done',
         function () {
-          if (wanted) start(true);
+          if (wanted && audio.paused) autoplay();
         },
         { once: true }
       );

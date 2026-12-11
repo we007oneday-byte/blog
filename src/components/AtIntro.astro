@@ -755,13 +755,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     /* ---------- 启动 ---------- */
 
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var seen = false;
+    /* 只在「站内点链接跳过来」的时候跳过；
+       直接输 URL、新开标签、外部链接进来、F5 刷新，一律完整播一遍。
+       也不再因为 prefers-reduced-motion 就静默跳过——那会让很多浏览器直接没有开屏。 */
+    var navType = 'navigate';
     try {
-      seen = sessionStorage.getItem(KEY) === '1';
+      var navEntry = performance.getEntriesByType('navigation')[0];
+      if (navEntry && navEntry.type) navType = navEntry.type;
     } catch (e) {}
+    var sameOriginRef = false;
+    if (document.referrer) {
+      try {
+        sameOriginRef = new URL(document.referrer).origin === location.origin;
+      } catch (e) {}
+    }
+    var internalJump = sameOriginRef && navType !== 'reload';
 
-    if (!force && (reduce || seen)) {
+    if (!force && internalJump) {
       skip();
       return;
     }
