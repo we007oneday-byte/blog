@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.ghlogin*.log
+
+# 本地素材与草稿（不进入仓库）
+BlogAsstes/
+FrameDeck平台算法文章文件/

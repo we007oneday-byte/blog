@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import HomeView from '../components/HomeView.astro';
+import { copy } from '../data/site';
+
+const t = copy.zh;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base
+  lang="zh"
+  title="PlanFox · 独立开发者"
+  description="PlanFox 的个人博客：本地 AI、桌面与移动端工程、产品设计的记录。"
+  altHref={`${base}/en/`}
+  active="home"
+>
+  <HomeView lang="zh" />
+</Base>

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import HomeView from '../../components/HomeView.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base
+  lang="en"
+  title="PlanFox · Independent developer"
+  description="PlanFox writes about local AI, desktop and mobile engineering, and product design."
+  altHref={`${base}/`}
+  active="home"
+>
+  <HomeView lang="en" />
+</Base>

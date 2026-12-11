@@ -1,0 +1,267 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE, copy, projects } from '../data/site';
+
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = lang === 'zh' ? `${base}/` : `${base}/en/`;
+const postBase = lang === 'zh' ? `${base}/posts` : `${base}/en/posts`;
+
+const all = await getCollection('posts', ({ id }) => id.startsWith(`${lang}/`));
+const posts = all
+  .map((entry) => ({
+    ...entry,
+    slug: entry.id.replace(`${lang}/`, ''),
+  }))
+  .sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+
+const featured = posts.filter((p) => p.data.featured).slice(0, 2);
+const categories = ['all', 'engineering', 'localai', 'product', 'projects', 'notes'] as const;
+const catLabel = (key: string) => (t.categories as Record<string, string>)[key] ?? key;
+---
+
+<section class="hero" id="top">
+  <div class="container">
+    <span class="hero-kicker">{t.heroKicker}</span>
+    <h1>{t.heroTitleTop}<br /><span class="accent">{t.heroTitleAccent}</span></h1>
+    <p class="hero-copy">{t.heroCopy}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#writing">{t.btnWriting}</a>
+      <a class="btn btn-ghost" href="#about">{t.btnAbout}</a>
+    </div>
+    <div class="hero-meta">
+      <span><i></i>{t.metaOne}</span>
+      <span><i></i>{t.metaTwo}</span>
+      <span>
+        <i></i>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="featured">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">{t.featuredTitle}</h2>
+        <p class="section-desc">{t.featuredDesc}</p>
+      </div>
+    </div>
+
+    <div class="featured-grid">
+      {
+        featured.map((post, index) => (
+          <a class="feature-card" href={`${postBase}/${post.slug}/`}>
+            <div class="feature-top">
+              <span class="feature-number">
+                {t.featuredLabel} / 0{index + 1}
+              </span>
+              <span>{post.data.date}</span>
+            </div>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.summary}</p>
+            <div class="card-tags">
+              {post.data.tags.slice(0, 3).map((tag) => <span class="tag">{tag}</span>)}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section" id="writing">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">{t.archiveTitle}</h2>
+        <p class="section-desc">{t.archiveDesc}</p>
+      </div>
+    </div>
+
+    <div class="archive-tools">
+      <div class="filters" id="filters" role="group" aria-label={lang === 'zh' ? '分类筛选' : 'Filter by category'}>
+        {
+          categories.map((key) => (
+            <button
+              class:list={['filter-btn', { 'is-active': key === 'all' }]}
+              type="button"
+              data-category={key}
+            >
+              {catLabel(key)}
+            </button>
+          ))
+        }
+      </div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.6-3.6"></path>
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder={t.searchPlaceholder}
+          aria-label={t.searchPlaceholder}
+          autocomplete="off"
+        />
+      </div>
+    </div>
+
+    <div class="post-list" id="postList">
+      {
+        posts.map((post) => (
+          <a
+            class="post-row"
+            href={`${postBase}/${post.slug}/`}
+            data-category={post.data.category}
+            data-search={`${post.data.title} ${post.data.summary} ${post.data.tags.join(' ')}`.toLowerCase()}
+          >
+            <div class="post-date-cell">
+              <div class="post-date">{post.data.date}</div>
+              <div class="post-cat">{catLabel(post.data.category)}</div>
+            </div>
+            <div>
+              <h4>{post.data.title}</h4>
+              <p>{post.data.summary}</p>
+              <div class="post-meta">
+                <span>
+                  {t.readTime} {post.data.read} {t.minutes}
+                </span>
+                <span>·</span>
+                {post.data.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}
+              </div>
+            </div>
+            <span class="post-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14m-6-6 6 6-6 6"></path>
+              </svg>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+    <p class="empty-state" id="emptyState">{t.emptyState}</p>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">{t.projectsTitle}</h2>
+        <p class="section-desc">{t.projectsDesc}</p>
+      </div>
+    </div>
+
+    <div class="project-grid">
+      {
+        projects.map((project) => (
+          <article class="project-card">
+            <div class="project-top">
+              <span class="project-mark">{project.mark}</span>
+              <span class="project-state">
+                <i></i>
+                {lang === 'zh' ? project.status : project.statusEn}
+              </span>
+            </div>
+            <h3>{lang === 'zh' ? project.name : project.nameEn}</h3>
+            <p>{lang === 'zh' ? project.desc : project.descEn}</p>
+            <div class="project-foot">
+              <span class="project-stack">{project.stack}</span>
+              {project.link ? (
+                <a class="project-link" href={project.link} target="_blank" rel="noreferrer">
+                  {lang === 'zh' ? project.linkLabel : project.linkLabelEn} ↗
+                </a>
+              ) : (
+                <span class="project-link is-disabled">
+                  {lang === 'zh' ? project.linkLabel : project.linkLabelEn}
+                </span>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">{t.aboutTitle}</h2>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-body">
+        <p class="about-lead">{t.aboutLead}</p>
+        {t.aboutBody.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <div>
+        <span class="eyebrow">{t.focusLabel}</span>
+        <ul class="focus-list">
+          {t.focus.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="contact-card">
+      <div>
+        <h3>{t.contactTitle}</h3>
+        <p>{t.contactDesc}</p>
+      </div>
+      <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{t.contactBtn}</a>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var list = document.getElementById('postList');
+    var filters = document.getElementById('filters');
+    var input = document.getElementById('searchInput');
+    var empty = document.getElementById('emptyState');
+    if (!list || !filters) return;
+
+    var activeCategory = 'all';
+    var query = '';
+
+    function apply() {
+      var rows = list.querySelectorAll('.post-row');
+      var visible = 0;
+      rows.forEach(function (row) {
+        var okCat = activeCategory === 'all' || row.dataset.category === activeCategory;
+        var okQuery = !query || row.dataset.search.indexOf(query) !== -1;
+        var show = okCat && okQuery;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (empty) empty.style.display = visible ? 'none' : 'block';
+    }
+
+    filters.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-category]');
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      filters.querySelectorAll('[data-category]').forEach(function (el) {
+        el.classList.toggle('is-active', el === btn);
+      });
+      apply();
+    });
+
+    if (input) {
+      input.addEventListener('input', function () {
+        query = input.value.trim().toLowerCase();
+        apply();
+      });
+    }
+  })();
+</script>

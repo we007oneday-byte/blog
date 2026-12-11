@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { copy } from '../../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ id }) => id.startsWith('en/'));
+  const zhPosts = await getCollection('posts', ({ id }) => id.startsWith('zh/'));
+  const zhSlugs = new Set(zhPosts.map((p) => p.id.replace('zh/', '')));
+  return posts.map((entry) => ({
+    params: { slug: entry.id.replace('en/', '') },
+    props: { entry, hasZh: zhSlugs.has(entry.id.replace('en/', '')) },
+  }));
+}
+
+const { entry, hasZh } = Astro.props;
+const { Content } = await render(entry);
+const t = copy.en;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}/en/`;
+const slug = entry.id.replace('en/', '');
+const catLabel = (t.categories as Record<string, string>)[entry.data.category] ?? entry.data.category;
+---
+
+<Base
+  lang="en"
+  title={`${entry.data.title} · PlanFox`}
+  description={entry.data.summary}
+  altHref={hasZh ? `${base}/posts/${slug}/` : `${base}/`}
+  active="post"
+>
+  <article class="article-wrap">
+    <div class="container">
+      <header class="article-head">
+        <a class="article-back" href={`${home}#writing`}>← {t.backToPosts}</a>
+        <span class="eyebrow">{catLabel} · {entry.data.date}</span>
+        <h1>{entry.data.title}</h1>
+        <p class="article-desc">{entry.data.summary}</p>
+        <div class="article-meta">
+          <span>{t.readTime} {entry.data.read} {t.minutes}</span>
+          <span>·</span>
+          {entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <footer class="article-foot">
+        <a class="article-back" href={`${home}#writing`}>← {t.backToPosts}</a>
+        <a href={`${home}#top`}>{t.backHome}</a>
+      </footer>
+    </div>
+  </article>
+</Base>
