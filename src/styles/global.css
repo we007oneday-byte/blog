@@ -1721,7 +1721,7 @@ button {
   font-weight: 700;
 }
 
-.about-name span {
+.about-name .about-name-dot {
   color: var(--brand);
 }
 
@@ -1835,6 +1835,138 @@ html.theme-fallback,
 html.theme-fallback * {
   transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease,
     fill 200ms ease;
+}
+
+/* ---------------- 滚动入场 / 打字机 / 收缩导航 ---------------- */
+
+.site-header {
+  transition: max-width 420ms cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+
+.brand span {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 120px;
+  transition: max-width 380ms cubic-bezier(0.22, 0.75, 0.2, 1), opacity 260ms ease,
+    transform 380ms cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+
+.lang-btn {
+  overflow: hidden;
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease,
+    min-width 320ms cubic-bezier(0.22, 0.75, 0.2, 1), padding 320ms ease, opacity 220ms ease;
+}
+
+/* 触顶：完整展开；下滚：收缩为头像 + 四个导航 */
+.site-header.is-compact {
+  max-width: 620px;
+}
+
+.site-header.is-compact .brand span {
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.site-header.is-compact .lang-btn {
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-width: 0;
+  pointer-events: none;
+}
+
+/* 区块：逐个弹入 / 离开时弹出 */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 520ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    transform 640ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.is-out {
+  opacity: 0;
+  transform: translateY(-16px);
+  transition-duration: 300ms;
+  transition-delay: 0ms;
+}
+
+/* 正文：进入时从轻微失焦里浮出，离开时上移淡出并重新失焦 */
+.reveal-text {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(14px);
+  transition: opacity 560ms ease, filter 620ms ease,
+    transform 620ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, filter, transform;
+}
+
+.reveal-text.is-in {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+
+.reveal-text.is-out {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(-10px);
+  transition-duration: 280ms;
+  transition-delay: 0ms;
+}
+
+/* 打字机：逐字点亮，带一根会在结束后消失的光标 */
+.tw-char {
+  opacity: 0;
+  transition: opacity 90ms linear;
+  transition-delay: var(--d, 0ms);
+}
+
+.tw-on .tw-char {
+  opacity: 1;
+}
+
+.tw-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.86em;
+  margin-left: 3px;
+  vertical-align: -0.06em;
+  background: currentColor;
+  border-radius: 1px;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.tw-on .tw-caret {
+  opacity: 0.85;
+  animation: caret-blink 780ms steps(2, end) infinite;
+}
+
+.tw-done .tw-caret {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 0.85;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
 
 /* ---------------- responsive ---------------- */

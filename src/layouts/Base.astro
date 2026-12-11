@@ -82,7 +82,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </nav>
 
         <div class="header-actions">
-          <a class="icon-btn" href={altHref} hreflang={lang === 'zh' ? 'en' : 'zh-CN'} aria-label={t.langLabel}>
+          <a class="icon-btn lang-btn" href={altHref} hreflang={lang === 'zh' ? 'en' : 'zh-CN'} aria-label={t.langLabel}>
             {t.langLabel}
           </a>
           <button
@@ -374,6 +374,167 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
         resize();
         loop();
+      })();
+    </script>
+
+    <script is:inline>
+      (function () {
+        var header = document.querySelector('.site-header');
+
+        /* 触顶展开，向下滚动收缩为「头像 + 四个导航」 */
+        function syncHeader() {
+          if (!header) return;
+          if ((window.scrollY || window.pageYOffset) > 24) {
+            header.classList.add('is-compact');
+          } else {
+            header.classList.remove('is-compact');
+          }
+        }
+
+        window.addEventListener('scroll', syncHeader, { passive: true });
+        syncHeader();
+
+        var BLOCKS =
+          '.feature-card, .post-row, .progress-row, .project-detail, .contact-card, .contact-list,' +
+          '.about-hero-inner, .focus-list li, .detail-points, .hero-kicker, .hero-copy,' +
+          '.hero-actions, .hero-meta, .archive-tools, .about-teaser, .post-head, .section-head';
+        var TEXTS =
+          '.prose p, .prose ul, .prose ol, .prose table, .prose blockquote, .about-body p,' +
+          '.about-lead, .progress-note, .post-summary, .detail-desc, .hero-foot';
+        var HEADS = 'main h1, .section-title, .prose h2, .prose h3';
+
+        var nodes = [];
+
+        /* ---------- 打字机 ---------- */
+
+        function splitChars(root) {
+          var textNodes = [];
+          (function walk(node) {
+            for (var i = 0; i < node.childNodes.length; i++) {
+              var child = node.childNodes[i];
+              if (child.nodeType === 3) {
+                textNodes.push(child);
+              } else if (child.nodeType === 1 && !child.classList.contains('tw-caret')) {
+                walk(child);
+              }
+            }
+          })(root);
+
+          textNodes.forEach(function (textNode) {
+            var text = textNode.nodeValue;
+            if (!text.trim()) return;
+            var frag = document.createDocumentFragment();
+            for (var i = 0; i < text.length; i++) {
+              var ch = text.charAt(i);
+              if (ch === ' ' || ch === '\n' || ch === '\t') {
+                frag.appendChild(document.createTextNode(ch));
+                continue;
+              }
+              var span = document.createElement('span');
+              span.className = 'tw-char';
+              span.textContent = ch;
+              frag.appendChild(span);
+            }
+            textNode.parentNode.replaceChild(frag, textNode);
+          });
+        }
+
+        function prepareHead(el) {
+          if (el.dataset.twReady === '1') return;
+          el.dataset.twReady = '1';
+          splitChars(el);
+
+          var chars = el.querySelectorAll('.tw-char');
+          var step = Math.min(22, 900 / Math.max(chars.length, 1));
+          for (var i = 0; i < chars.length; i++) {
+            chars[i].style.setProperty('--d', (i * step).toFixed(0) + 'ms');
+          }
+
+          var caret = document.createElement('span');
+          caret.className = 'tw-caret';
+          caret.setAttribute('aria-hidden', 'true');
+          el.appendChild(caret);
+          el.dataset.twTotal = String(chars.length * step + 120);
+          el.classList.add('tw-done');
+        }
+
+        function typeIn(el) {
+          if (el.dataset.twReady !== '1') prepareHead(el);
+          el.classList.remove('tw-done');
+          el.classList.add('tw-on');
+          clearTimeout(el._twTimer);
+          el._twTimer = setTimeout(function () {
+            el.classList.add('tw-done');
+          }, Number(el.dataset.twTotal || 900));
+        }
+
+        function typeOut(el) {
+          clearTimeout(el._twTimer);
+          el.classList.remove('tw-on');
+          el.classList.add('tw-done');
+        }
+
+        /* ---------- 注册 ---------- */
+
+        function register(selector, kind) {
+          var list = document.querySelectorAll(selector);
+          Array.prototype.forEach.call(list, function (el) {
+            if (el.dataset.revealReady === '1') return;
+            if (el.closest('pre') || el.closest('.card-tags')) return;
+            el.dataset.revealReady = '1';
+            el.dataset.revealKind = kind;
+
+            if (kind === 'head') {
+              el.classList.add('tw');
+              prepareHead(el);
+            } else if (kind === 'text') {
+              el.classList.add('reveal-text');
+            } else {
+              el.classList.add('reveal');
+              var parent = el.parentNode;
+              var index = parent ? Number(parent.dataset.revealIndex || 0) : 0;
+              if (parent) parent.dataset.revealIndex = String(index + 1);
+              el.style.setProperty('--reveal-delay', Math.min(index, 6) * 70 + 'ms');
+            }
+
+            nodes.push(el);
+          });
+        }
+
+        register(HEADS, 'head');
+        register(TEXTS, 'text');
+        register(BLOCKS, 'block');
+
+        if (!nodes.length) return;
+
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              var el = entry.target;
+              var kind = el.dataset.revealKind;
+
+              if (entry.isIntersecting) {
+                el.classList.remove('is-out');
+                el.classList.add('is-in');
+                if (kind === 'head') typeIn(el);
+              } else if (el.classList.contains('is-in')) {
+                el.classList.remove('is-in');
+                el.classList.add('is-out');
+                if (kind === 'head') typeOut(el);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+        );
+
+        /* 先让初始态落地一帧，再开始观察，入场动画才不会被浏览器合并掉 */
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            nodes.forEach(function (el) {
+              io.observe(el);
+            });
+          });
+        });
       })();
     </script>
   </body>
