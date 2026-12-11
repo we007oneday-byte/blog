@@ -534,6 +534,17 @@ const TRACK = {
       });
     }
 
+    /* 开屏「进入」按钮在点击的同一拍派发此事件：借此带声起播 */
+    window.addEventListener('planfox:enter', function () {
+      if (audio.paused) {
+        wanted = true;
+        userPaused = false;
+        start(false);
+      } else if (audio.muted) {
+        unmuteNow();
+      }
+    });
+
     function autoplay() {
       audio.muted = false;
       audio.volume = VOLUME;

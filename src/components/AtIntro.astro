@@ -55,6 +55,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <button class="at-retry" id="atRetry" type="button" hidden>重新检测</button>
 
+  <button class="at-enter" id="atEnter" type="button" hidden>进入 Fox 空间</button>
+
   <div class="at-trace" id="atTrace" aria-hidden="true"></div>
 </div>
 
@@ -76,6 +78,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     content: '';
     position: absolute;
     inset: -15%;
+    pointer-events: none;
     background: radial-gradient(closest-side at 50% 46%, rgba(56, 189, 248, 0.16), transparent 72%);
     opacity: 0;
     animation: at-halo-glow 1500ms 200ms ease-out forwards;
@@ -344,6 +347,58 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     transform: scale(0.97);
   }
 
+  /* 通过后的「进入」按钮：一次点击就是用户手势，背景音乐才能带声起播 */
+  .at-enter {
+    position: relative;
+    z-index: 2;
+    margin-top: 2px;
+    padding: 11px 30px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(120deg, #2563eb, #38bdf8, #9a6bff, #f472b6, #2563eb);
+    background-size: 260% 100%;
+    box-shadow:
+      0 12px 32px -12px rgba(37, 99, 235, 0.75),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+    transition: opacity 340ms ease, transform 460ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .at-enter.is-in {
+    opacity: 1;
+    transform: none;
+    animation: at-enter-flow 3.4s linear infinite;
+  }
+
+  .at-enter:hover {
+    transform: translateY(-1px) scale(1.03);
+  }
+
+  .at-enter:active {
+    transform: scale(0.97);
+  }
+
+  @keyframes at-enter-flow {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 260% 50%;
+    }
+  }
+
+  .at-intro.is-quiet .at-chips,
+  .at-intro.is-quiet .at-meter {
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+
   .at-trace {
     position: fixed;
     top: 50%;
@@ -483,6 +538,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         badDevTitle: '请使用电脑或平板进入',
         badDevSub: '检测到手机设备，Fox 空间暂不开放移动端访问。',
         retry: '重新检测',
+        enter: '进入 Fox 空间',
       },
       en: {
         title: 'Entering Fox Space',
@@ -502,6 +558,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         badDevTitle: 'Desktop or tablet required',
         badDevSub: 'A phone was detected. Fox Space is not available on mobile yet.',
         retry: 'Check again',
+        enter: 'Enter Fox Space',
       },
     };
 
@@ -519,6 +576,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     var elPct = document.getElementById('atPct');
     var elFill = document.getElementById('atFill');
     var elRetry = document.getElementById('atRetry');
+    var elEnter = document.getElementById('atEnter');
     var elTrace = document.getElementById('atTrace');
     var chipEls = {};
     Array.prototype.forEach.call(document.querySelectorAll('.at-chips li'), function (li) {
@@ -704,31 +762,57 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       elRing.classList.remove('is-scan');
       elRing.classList.add('is-ok');
 
+      /* 不再自己淡出：亮出「进入」按钮，等一次点击——这次点击同时是音频手势 */
       setTimeout(function () {
-        elOrb.classList.add('is-out');
-        elTrace.classList.add('is-live');
-      }, 240);
+        intro.classList.add('is-quiet');
+        elEnter.textContent = T.enter;
+        elEnter.hidden = false;
+        void elEnter.offsetWidth;
+        elEnter.classList.add('is-in');
+        elEnter.focus({ preventScroll: true });
+      }, 760);
 
-      setTimeout(function () {
-        var nav = document.querySelector('.header-inner');
-        if (nav) {
-          var r = nav.getBoundingClientRect();
-          elTrace.style.transform = 'translate(0, 0)';
-          elTrace.style.left = r.left + 'px';
-          elTrace.style.top = r.top + 'px';
-          elTrace.style.width = r.width + 'px';
-          elTrace.style.height = r.height + 'px';
-          elTrace.style.borderRadius = r.height / 2 + 'px';
-          elTrace.style.opacity = '0.85';
-        }
-      }, 520);
+      /* 兜底：万一访客就是不点，10 秒后自动进站，别把人锁在开屏里 */
+      enterTimer = setTimeout(function () {
+        enterSite(true);
+      }, 10000);
+    }
+
+    var entered = false;
+    var enterTimer = null;
+
+    function enterSite(auto) {
+      if (entered) return;
+      entered = true;
+      if (enterTimer) clearTimeout(enterTimer);
+      if (!auto) {
+        /* 在点击的同一拍里通知播放器：此刻有用户手势，可以带声起播 */
+        try {
+          window.dispatchEvent(new Event('planfox:enter'));
+        } catch (e) {}
+      }
+
+      /* 退场：光带从中央飞到导航栏的位置，再整层淡出 */
+      elOrb.classList.add('is-out');
+      elEnter.classList.remove('is-in');
+      elTrace.classList.add('is-live');
+      var nav = document.querySelector('.header-inner');
+      if (nav) {
+        var r = nav.getBoundingClientRect();
+        elTrace.style.transform = 'translate(0, 0)';
+        elTrace.style.left = r.left + 'px';
+        elTrace.style.top = r.top + 'px';
+        elTrace.style.width = r.width + 'px';
+        elTrace.style.height = r.height + 'px';
+        elTrace.style.borderRadius = r.height / 2 + 'px';
+        elTrace.style.opacity = '0.85';
+      }
 
       setTimeout(function () {
         intro.style.opacity = '0';
         reveal();
-      }, 1080);
-
-      setTimeout(done, 1520);
+      }, 300);
+      setTimeout(done, 720);
     }
 
     var revealed = false;
@@ -826,6 +910,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     elRetry.addEventListener('click', function () {
       window.location.reload();
+    });
+
+    elEnter.addEventListener('click', function () {
+      enterSite(false);
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (entered || elEnter.hidden) return;
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        enterSite(false);
+      }
     });
   })();
 </script>
