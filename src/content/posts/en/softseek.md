@@ -6,7 +6,7 @@ tags: ['SOFTSEEK', 'Android', 'Compose', 'Local first']
 featured: true
 summary: 'No WebView, no self-hosted backend, keys stay on device. SOFTSEEK treats native and local-first as hard constraints — the price is rebuilding everything by hand.'
 read: 10
-order: 2
+order: 3
 ---
 
 Most third-party AI clients are wrappers: a web page inside a WebView, a floating button, and the browser does the rest. It works, but you get no system integration and no consistent experience.

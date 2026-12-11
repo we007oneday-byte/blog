@@ -6,7 +6,7 @@ tags: ['SOFTSEEK', 'Android', 'Compose', '本地优先']
 featured: true
 summary: '无 WebView、无自建服务端、Key 只在本机。SOFTSEEK 把「原生」和「本地优先」当成硬约束，代价是所有东西都得自己写一遍。'
 read: 10
-order: 2
+order: 3
 ---
 
 市面上大部分第三方 AI 客户端是套壳：网页塞进 WebView，加个悬浮球，剩下的交给浏览器。够用，但拿不到系统能力，也谈不上体验一致。

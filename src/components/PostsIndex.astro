@@ -17,7 +17,10 @@ const posts = all
   .map((entry) => ({ ...entry, slug: entry.id.replace(`${lang}/`, '') }))
   .sort((a, b) => a.data.order - b.data.order || (a.data.date < b.data.date ? 1 : -1));
 
-const categories = ['all', 'engineering', 'localai', 'product', 'projects', 'notes'] as const;
+const allCategories = ['engineering', 'localai', 'product', 'projects', 'notes'] as const;
+// 只展示确实有文章的分类，避免出现点进去是空列表的死按钮
+const present = new Set(posts.map((post) => post.data.category));
+const categories = ['all', ...allCategories.filter((key) => present.has(key))] as const;
 const catLabel = (key: string) => (t.categories as Record<string, string>)[key] ?? key;
 ---
 

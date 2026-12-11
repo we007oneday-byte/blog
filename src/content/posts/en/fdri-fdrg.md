@@ -6,7 +6,7 @@ tags: ['FDRI', 'FDRG', 'Local inference', 'Architecture']
 featured: true
 summary: 'A local video platform should not bind its workflows, task state, and assets to one engine. How FrameDeck keeps semantics in the platform, turns capability into a contract, and treats resources as a vector.'
 read: 14
-order: 3
+order: 4
 ---
 
 The easy shortcut in local AI video generation is to hard-code workflows, parameters, and task state against one engine’s interface. It ships fast and hurts later: the engine changes versions, changes its API, stops being maintained — and user projects break with it.

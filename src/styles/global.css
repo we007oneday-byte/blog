@@ -555,6 +555,11 @@ button {
   gap: 18px;
 }
 
+/* 奇数个时最后一张占满整行 */
+.featured-grid > .feature-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .feature-card {
   display: flex;
   flex-direction: column;

@@ -20,7 +20,7 @@ const posts = all
   .map((entry) => ({ ...entry, slug: entry.id.replace(`${lang}/`, '') }))
   .sort((a, b) => a.data.order - b.data.order || (a.data.date < b.data.date ? 1 : -1));
 
-const featured = posts.filter((p) => p.data.featured).slice(0, 4);
+const featured = posts.filter((p) => p.data.featured).slice(0, 5);
 ---
 
 <section class="hero" id="top">

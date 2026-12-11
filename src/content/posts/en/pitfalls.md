@@ -6,7 +6,7 @@ tags: ['Field notes', 'Tauri', 'Android', 'Engineering']
 featured: true
 summary: 'Enough VRAM but the task still fails, a "finished" model download that is corrupt, an old TTS callback cutting off a new sentence, two very different ComfyUI JSON formats — none of these are algorithm problems.'
 read: 12
-order: 4
+order: 5
 ---
 
 No architecture here, just scars. Every one of these happened in my own projects, and I only wrote them down after fixing them.
