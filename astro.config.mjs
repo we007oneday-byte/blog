@@ -8,6 +8,8 @@ export default defineConfig({
   build: { format: 'directory' },
   markdown: {
     smartypants: false,
-    shikiConfig: { theme: 'github-light' },
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+    },
   },
 });

@@ -82,28 +82,40 @@ const featured = posts.filter((p) => p.data.featured).slice(0, 4);
         <h2 class="section-title">{t.projectsTitle}</h2>
         <p class="section-desc">{t.projectsDesc}</p>
       </div>
-      <a class="section-link" href={projectHref}>{t.viewAllProjects} →</a>
     </div>
 
-    <div class="project-grid">
+    <div class="progress-list">
       {
         projects.map((project) => (
-          <a class="project-card" href={`${projectHref}#${project.id}`}>
-            <div class="project-top">
+          <article class="progress-row">
+            <div class="progress-head">
               <span class="project-mark">{project.mark}</span>
-              <span class="project-state">
-                <i></i>
-                {lang === 'zh' ? project.status : project.statusEn}
-              </span>
+              <h3>{lang === 'zh' ? project.name : project.nameEn}</h3>
+              {project.link ? (
+                <a class="progress-link" href={project.link} target="_blank" rel="noreferrer">
+                  GitHub ↗
+                </a>
+              ) : (
+                <span class="progress-link is-closed">
+                  {lang === 'zh' ? '闭源 · 仅展示进度' : 'Closed source · progress only'}
+                </span>
+              )}
+              <span class="progress-percent">{project.progress}%</span>
             </div>
-            <h3>{lang === 'zh' ? project.name : project.nameEn}</h3>
-            <p class="project-tagline">{lang === 'zh' ? project.tagline : project.taglineEn}</p>
-            <p>{lang === 'zh' ? project.desc : project.descEn}</p>
-            <div class="project-foot">
-              <span class="project-stack">{project.stack}</span>
-              <span class="project-link">{lang === 'zh' ? '详情' : 'Details'} ↗</span>
+            <p class="progress-note">
+              {lang === 'zh' ? project.tagline : project.taglineEn} · {lang === 'zh' ? project.status : project.statusEn}
+            </p>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuenow={project.progress}
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label={lang === 'zh' ? project.name : project.nameEn}
+            >
+              <span class="progress-fill" style={`--p:${project.progress}%`}></span>
             </div>
-          </a>
+          </article>
         ))
       }
     </div>
@@ -128,3 +140,33 @@ const featured = posts.filter((p) => p.data.featured).slice(0, 4);
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (function () {
+    var rows = document.querySelectorAll('.progress-row');
+    if (!rows.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      rows.forEach(function (row) {
+        row.classList.add('is-visible');
+      });
+      return;
+    }
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+
+    rows.forEach(function (row) {
+      io.observe(row);
+    });
+  })();
+</script>
