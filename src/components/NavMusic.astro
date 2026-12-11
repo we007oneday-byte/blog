@@ -71,6 +71,25 @@ const TRACK = {
   .music-btn.is-playing {
     color: var(--brand);
   }
+
+  .music-btn.is-muted .note-ico {
+    opacity: 0.5;
+  }
+
+  .music-btn.is-muted::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(-38deg);
+    opacity: 0.75;
+  }
+
+  .music-btn {
+    position: relative;
+  }
 </style>
 
 <script is:inline>
@@ -432,6 +451,9 @@ const TRACK = {
     function paint(playing) {
       if (btn) {
         btn.classList.toggle('is-playing', playing);
+        /* 静音自动播放时提示一下，别让人以为没声音是坏了 */
+        btn.classList.toggle('is-muted', playing && mutedAuto);
+        btn.title = playing && mutedAuto ? '点击开启声音' : box.getAttribute('data-artist') + ' - ' + box.getAttribute('data-title');
         btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
       }
       if (playing) {
@@ -457,11 +479,15 @@ const TRACK = {
       }, 34);
     }
 
+    var starting = false;
+
     function start(withFade) {
+      starting = true;
       audio.muted = false;
       audio
         .play()
         .then(function () {
+          starting = false;
           if (withFade) fadeIn();
           else audio.volume = VOLUME;
           paint(true);
@@ -470,11 +496,44 @@ const TRACK = {
           }, 320);
         })
         .catch(function () {
+          starting = false;
           paint(false);
         });
     }
 
-    /* 自动起播：浏览器策略几乎都会拦，拦下就等第一次交互（点击/按键/滚动/触摸）再起播 */
+    /* 自动起播：先试带声播放；被拦就退一步静音起播（多数浏览器允许），
+       真不行再挂交互监听。静音起播时歌词照走，第一次交互立刻开声。 */
+    var mutedAuto = false;
+
+    function unmuteNow() {
+      if (!audio.muted) return;
+      mutedAuto = false;
+      audio.muted = false;
+      if (audio.paused) {
+        audio.volume = VOLUME;
+      } else {
+        audio.volume = 0;
+        fadeIn();
+      }
+    }
+
+    function armUnmute() {
+      var evts = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+      var off = function () {
+        evts.forEach(function (t) {
+          window.removeEventListener(t, go);
+        });
+      };
+      function go(e) {
+        if (e && e.target && e.target.closest && e.target.closest('#navMusic')) return;
+        off();
+        unmuteNow();
+      }
+      evts.forEach(function (t) {
+        window.addEventListener(t, go, { passive: true });
+      });
+    }
+
     function autoplay() {
       audio.muted = false;
       audio.volume = VOLUME;
@@ -484,35 +543,85 @@ const TRACK = {
           paint(true);
         })
         .catch(function () {
-          paint(false);
-          armUnlock();
+          audio.muted = true;
+          audio.volume = VOLUME;
+          audio
+            .play()
+            .then(function () {
+              mutedAuto = true;
+              paint(true);
+              armUnmute();
+            })
+            .catch(function () {
+              audio.muted = false;
+              paint(false);
+              armUnlock();
+              retryAutoplay();
+            });
         });
     }
 
+    var unlockArmed = false;
+
     function armUnlock() {
+      if (unlockArmed) return;
+      unlockArmed = true;
       var evts = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
-      var go = function () {
+      var off = function () {
+        unlockArmed = false;
         evts.forEach(function (t) {
           window.removeEventListener(t, go);
         });
-        if (wanted && audio.paused) start(true);
       };
+      function go(e) {
+        /* 点在播放按钮上时交给它的 click 处理，否则 pointerdown 先起播、click 又当成暂停，要点两次 */
+        if (e && e.target && e.target.closest && e.target.closest('#navMusic')) return;
+        off();
+        if (wanted && audio.paused) start(true);
+      }
       evts.forEach(function (t) {
-        window.addEventListener(t, go, { passive: true, once: true });
+        window.addEventListener(t, go, { passive: true });
       });
+      /* 起播成功后不用再监听 */
+      audio.addEventListener('playing', off, { once: true });
+    }
+
+    /* 自动播放被策略拦下后，隔一会儿再试几次（有些浏览器会随交互次数/MEI 放开） */
+    function retryAutoplay() {
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries += 1;
+        if (!wanted || !audio.paused || tries > 4) {
+          clearInterval(timer);
+          return;
+        }
+        audio
+          .play()
+          .then(function () {
+            paint(true);
+            clearInterval(timer);
+          })
+          .catch(function () {});
+      }, 900);
     }
 
     if (btn) {
       btn.addEventListener('click', function () {
-        if (audio.paused) {
-          wanted = true;
-          userPaused = false;
-          start(false);
-        } else {
+        if (starting) return;
+        if (!audio.paused) {
+          /* 静音自动播放中，第一下先把声音打开，而不是暂停 */
+          if (mutedAuto) {
+            unmuteNow();
+            return;
+          }
           wanted = false;
           userPaused = true;
           audio.pause();
           paint(false);
+        } else {
+          wanted = true;
+          userPaused = false;
+          start(false);
         }
       });
     }
