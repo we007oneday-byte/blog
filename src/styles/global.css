@@ -1860,7 +1860,21 @@ html.theme-fallback * {
 
 /* 触顶：完整展开；下滚：收缩为头像 + 四个导航 */
 .site-header.is-compact {
-  max-width: 620px;
+  max-width: 402px;
+}
+
+.site-header.is-compact .header-inner {
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+}
+
+.site-header.is-compact .nav {
+  margin-left: 0;
+}
+
+.site-header.is-compact .nav a {
+  padding: 7px 10px;
 }
 
 .site-header.is-compact .brand span {
