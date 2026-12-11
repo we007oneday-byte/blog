@@ -1,0 +1,462 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const TRACK = {
+  title: '恋爱的条件',
+  artist: 'DJ铁柱',
+  src: `${base}/music/bgm.mp3`,
+  cover: `${base}/music/bgm-cover.jpg`,
+};
+---
+
+<div
+  class="music"
+  id="musicBox"
+  data-title={TRACK.title}
+  data-artist={TRACK.artist}
+  data-src={TRACK.src}
+>
+  <span class="music-title" id="musicTitle" aria-hidden="true"></span>
+
+  <button
+    class="music-disc"
+    id="musicBtn"
+    type="button"
+    aria-label={`播放背景音乐：${TRACK.artist} - ${TRACK.title}`}
+    aria-pressed="false"
+  >
+    <span class="music-vinyl" aria-hidden="true">
+      <img class="music-cover" src={TRACK.cover} alt="" width="204" height="192" loading="lazy" />
+      <span class="music-hole"></span>
+    </span>
+    <span class="music-tone" aria-hidden="true"></span>
+    <span class="music-ico" aria-hidden="true">
+      <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M9 6.2a1 1 0 0 1 1.53-.85l8.2 5.8a1 1 0 0 1 0 1.7l-8.2 5.8A1 1 0 0 1 9 17.8z"></path>
+      </svg>
+      <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="7" y="5.5" width="3.4" height="13" rx="1.5"></rect>
+        <rect x="13.6" y="5.5" width="3.4" height="13" rx="1.5"></rect>
+      </svg>
+    </span>
+  </button>
+
+  <audio id="musicAudio" src={TRACK.src} loop preload="none"></audio>
+</div>
+
+<style>
+  .music {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .music-disc {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #0a0b10;
+    cursor: pointer;
+    overflow: visible;
+    isolation: isolate;
+    box-shadow:
+      0 14px 30px -14px rgba(8, 18, 32, 0.65),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    transition: transform 260ms cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 260ms ease;
+  }
+
+  .music-disc:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow:
+      0 20px 38px -16px rgba(8, 18, 32, 0.7),
+      inset 0 0 0 1px rgba(120, 190, 255, 0.35);
+  }
+
+  .music-disc:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  .music-disc:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  /* 黑胶盘面：同心纹 + 斜向高光 */
+  .music-vinyl {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+      repeating-radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 255, 255, 0.05) 0 1px,
+        rgba(255, 255, 255, 0) 1px 3px
+      ),
+      radial-gradient(circle at 34% 26%, #2b313d 0%, #14171f 46%, #08090d 100%);
+  }
+
+  .music-vinyl::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      rgba(255, 255, 255, 0) 52%,
+      rgba(255, 255, 255, 0.07) 78%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+
+  .music-cover {
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.16),
+      0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .music-hole {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #06070a;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+
+  .music-disc.is-playing .music-vinyl {
+    animation: vinyl-spin 9s linear infinite;
+  }
+
+  /* 自动播放被浏览器拦下时，外围给一圈呼吸提示 */
+  .music-disc.is-hint::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    animation: hint-pulse 2s ease-out infinite;
+  }
+
+  @keyframes hint-pulse {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.94);
+    }
+    70% {
+      opacity: 0;
+      transform: scale(1.14);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.14);
+    }
+  }
+
+  /* 悬停时压暗盘面，露出播放/暂停 */
+  .music-tone {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(6, 10, 20, 0.55), rgba(6, 10, 20, 0.72));
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .music-disc:hover .music-tone,
+  .music-disc:focus-visible .music-tone {
+    opacity: 1;
+  }
+
+  .music-ico {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    opacity: 0;
+    transform: scale(0.82);
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+  }
+
+  .music-disc:hover .music-ico,
+  .music-disc:focus-visible .music-ico {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .music-ico svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .music-ico .ico-pause {
+    display: none;
+  }
+
+  .music-disc.is-playing .ico-play {
+    display: none;
+  }
+
+  .music-disc.is-playing .ico-pause {
+    display: block;
+  }
+
+  /* 标题：逐字弹入 + 每字独立线性渐变 */
+  .music-title {
+    display: flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 76%, transparent);
+    box-shadow:
+      0 8px 22px -14px rgba(8, 18, 32, 0.55),
+      inset 0 0 0 1px var(--border);
+    backdrop-filter: blur(10px) saturate(150%);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    transition: opacity 160ms ease;
+  }
+
+  .music:hover .music-title {
+    opacity: 1;
+  }
+
+  .music-title span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(9px) scale(0.9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .music:hover .music-title span {
+    animation: char-bounce 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--i) * 46ms);
+  }
+
+  @keyframes vinyl-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes char-bounce {
+    0% {
+      opacity: 0;
+      transform: translateY(9px) scale(0.9);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.06);
+    }
+    78% {
+      transform: translateY(1.5px) scale(0.99);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .music {
+      right: 14px;
+      bottom: 14px;
+    }
+
+    .music-disc {
+      width: 54px;
+      height: 54px;
+    }
+
+    .music-cover {
+      width: 23px;
+      height: 23px;
+    }
+
+    .music-title {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .music-disc.is-playing .music-vinyl {
+      animation: none;
+    }
+
+    .music:hover .music-title span {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById('musicBox');
+    var btn = document.getElementById('musicBtn');
+    var audio = document.getElementById('musicAudio');
+    var titleEl = document.getElementById('musicTitle');
+    if (!box || !btn || !audio || !titleEl) return;
+
+    var KEY = 'planfox-bgm';
+    var STOPS = ['#2563eb', '#38bdf8', '#9a6bff', '#f472b6'];
+
+    /* ---------- 标题：逐字 + 每字一段渐变 ---------- */
+
+    function hexToRgb(hex) {
+      return [
+        parseInt(hex.slice(1, 3), 16),
+        parseInt(hex.slice(3, 5), 16),
+        parseInt(hex.slice(5, 7), 16),
+      ];
+    }
+
+    function rampColor(p) {
+      var n = STOPS.length - 1;
+      var x = Math.min(Math.max(p, 0), 1) * n;
+      var i = Math.min(Math.floor(x), n - 1);
+      var f = x - i;
+      var a = hexToRgb(STOPS[i]);
+      var b = hexToRgb(STOPS[i + 1]);
+      return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')';
+    }
+
+    function buildTitle(text) {
+      var chars = Array.from(text);
+      var frag = document.createDocumentFragment();
+
+      /* 动态创建的元素拿不到 Astro 的 scoped 属性，这里手动补上，否则组件样式不生效 */
+      var scopeAttr = null;
+      Array.prototype.forEach.call(titleEl.attributes, function (a) {
+        if (a.name.indexOf('data-astro-cid') === 0) scopeAttr = a.name;
+      });
+
+      chars.forEach(function (ch, i) {
+        var span = document.createElement('span');
+        span.textContent = ch === ' ' ? '\u00a0' : ch;
+        if (scopeAttr) span.setAttribute(scopeAttr, '');
+        span.style.setProperty('--i', String(i));
+        var p = chars.length > 1 ? i / (chars.length - 1) : 0;
+        span.style.backgroundImage =
+          'linear-gradient(96deg, ' + rampColor(p * 0.82) + ', ' + rampColor(p * 0.82 + 0.18) + ')';
+        frag.appendChild(span);
+      });
+      titleEl.appendChild(frag);
+    }
+
+    buildTitle(box.getAttribute('data-title') || '');
+
+    /* ---------- 播放控制 ---------- */
+
+    audio.volume = 0.55;
+    var wanted = true;
+    var userPaused = false;
+    try {
+      var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (saved && saved.userPaused) {
+        wanted = false;
+        userPaused = true;
+      }
+    } catch (e) {}
+
+    function paint(playing) {
+      btn.classList.toggle('is-playing', playing);
+      btn.classList.toggle('is-hint', !playing && wanted);
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+
+    function start() {
+      audio.play().then(function () {
+        paint(true);
+      }).catch(function () {
+        paint(false);
+      });
+    }
+
+    btn.addEventListener('click', function () {
+      if (audio.paused) {
+        wanted = true;
+        userPaused = false;
+        audio.play().then(function () {
+          paint(true);
+        }).catch(function () {});
+      } else {
+        wanted = false;
+        userPaused = true;
+        audio.pause();
+        paint(false);
+      }
+    });
+
+    /* 首次进入若被浏览器拦截自动播放，任意一次点击/按键后补上 */
+    function unlock() {
+      if (wanted && audio.paused) start();
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+    }
+
+    document.addEventListener('pointerdown', unlock, { once: true });
+    document.addEventListener('keydown', unlock, { once: true });
+
+    function boot() {
+      var resume = 0;
+      try {
+        var s = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+        if (s && typeof s.t === 'number') resume = s.t;
+      } catch (e) {}
+
+      function go() {
+        if (resume > 0) {
+          try {
+            audio.currentTime = resume;
+          } catch (e) {}
+        }
+        if (wanted) start();
+      }
+
+      if (audio.readyState >= 1) go();
+      else audio.addEventListener('loadedmetadata', go, { once: true });
+      audio.load();
+    }
+
+    /* 开屏检测页要等放行之后再起播 */
+    if (window.__atIntro && !window.__atIntroDone) {
+      window.addEventListener('at:intro-done', boot, { once: true });
+    } else {
+      boot();
+    }
+
+    window.addEventListener('pagehide', function () {
+      try {
+        sessionStorage.setItem(
+          KEY,
+          JSON.stringify({ t: audio.currentTime || 0, userPaused: userPaused })
+        );
+      } catch (e) {}
+    });
+  })();
+</script>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import AtIntro from '../components/AtIntro.astro';
+import MusicDisc from '../components/MusicDisc.astro';
 import { SITE, copy } from '../data/site';
 
 interface Props {
@@ -122,6 +123,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
       </div>
     </footer>
+
+    <MusicDisc />
 
     <script is:inline define:vars={{ labels: { light: t.themeToggle, dark: t.themeToggleBack } }}>
       (function () {

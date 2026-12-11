@@ -1159,6 +1159,8 @@ button {
   gap: 16px;
   color: var(--muted);
   font-size: 12.5px;
+  /* 给右下角的黑胶播放器留位，避免压住 Email / 回到首页 */
+  padding-right: 92px;
 }
 
 .footer-brand {
