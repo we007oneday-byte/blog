@@ -55,8 +55,8 @@ const TRACK = {
     <span class="music-notes" id="musicNotes" aria-hidden="true"></span>
   </button>
 
-  <div class="music-panel">
-    <div class="music-info">
+  <div class="music-panel" id="musicPanel">
+    <div class="music-info" id="musicInfo">
       <p class="music-name"><span id="musicTitle"></span></p>
       <p class="music-lyric" id="musicLyric" lang="ko"></p>
     </div>
@@ -71,15 +71,16 @@ const TRACK = {
     right: 22px;
     bottom: 22px;
     z-index: 60;
-    display: flex;
-    align-items: center;
+    width: 62px;
+    height: 62px;
   }
 
   /* ---------- 黑胶 ---------- */
 
   .music-disc {
-    position: relative;
-    flex: none;
+    position: absolute;
+    top: 0;
+    right: 0;
     width: 62px;
     height: 62px;
     padding: 0;
@@ -91,7 +92,7 @@ const TRACK = {
     box-shadow:
       0 14px 30px -14px rgba(8, 18, 32, 0.65),
       inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-    transition: transform 300ms cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 300ms ease;
+    transition: box-shadow 300ms ease;
   }
 
   .music:hover .music-disc {
@@ -101,7 +102,11 @@ const TRACK = {
   }
 
   .music-disc:active {
-    transform: scale(0.97);
+    filter: brightness(1.12);
+  }
+
+  .music.is-open .music-disc {
+    transform: translateX(-248px);
   }
 
   .music-disc:focus-visible {
@@ -254,22 +259,18 @@ const TRACK = {
   /* ---------- 右侧信息面板 ---------- */
 
   .music-panel {
-    flex: none;
-    width: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition: width 380ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 220ms ease;
-  }
-
-  .music:hover .music-panel,
-  .music:focus-within .music-panel {
+    position: absolute;
+    right: 0;
+    bottom: 50%;
+    transform: translateY(50%);
     width: 232px;
-    opacity: 1;
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+    pointer-events: none;
   }
 
   .music-info {
     width: 232px;
-    margin-left: 16px;
     padding: 12px 14px;
     border-radius: 14px;
     background: color-mix(in srgb, var(--bg) 78%, transparent);
@@ -278,13 +279,19 @@ const TRACK = {
       inset 0 0 0 1px var(--border);
     backdrop-filter: blur(12px) saturate(150%);
     -webkit-backdrop-filter: blur(12px) saturate(150%);
-    transform: translateX(-10px);
+    transform: translateX(-14px);
     opacity: 0;
-    transition: transform 380ms cubic-bezier(0.22, 0.61, 0.36, 1) 40ms, opacity 260ms ease 40ms;
   }
 
-  .music:hover .music-info,
-  .music:focus-within .music-info {
+  /* 开合由 JS（Web Animations API）驱动，只动 transform / opacity / clip-path，
+     不碰 width，避免在“减少动态效果”的环境里被降级成瞬间跳变 */
+  .music.is-open .music-panel {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    pointer-events: auto;
+  }
+
+  .music.is-open .music-info {
     transform: none;
     opacity: 1;
   }
@@ -397,12 +404,18 @@ const TRACK = {
     .music.is-open .music-panel {
       width: 196px;
       opacity: 1;
+      clip-path: inset(0 0 0 0);
+      pointer-events: auto;
     }
 
     .music.is-open .music-info {
       width: 196px;
       transform: none;
       opacity: 1;
+    }
+
+    .music.is-open .music-disc {
+      transform: translateX(-210px);
     }
   }
 
@@ -423,10 +436,98 @@ const TRACK = {
     var titleEl = document.getElementById('musicTitle');
     var lyricEl = document.getElementById('musicLyric');
     var notesEl = document.getElementById('musicNotes');
+    var panelEl = document.getElementById('musicPanel');
+    var infoEl = document.getElementById('musicInfo');
 
     var KEY = 'planfox-bgm';
     var VOLUME = 0.3;
     var STOPS = ['#2563eb', '#38bdf8', '#9a6bff', '#f472b6'];
+
+    /* ---------- 面板开合：用 WAAPI 自己播，不依赖 CSS 过渡 ---------- */
+
+    var PANEL_SHIFT = 248;
+    var panelOpen = false;
+    var panelAnims = [];
+
+    function stopPanelAnims() {
+      panelAnims.forEach(function (a) {
+        try {
+          a.cancel();
+        } catch (e) {}
+      });
+      panelAnims = [];
+    }
+
+    function openPanel() {
+      if (panelOpen) return;
+      panelOpen = true;
+      box.classList.add('is-open');
+      stopPanelAnims();
+      if (!panelEl.animate) return;
+      var ease = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+      panelAnims.push(
+        btn.animate(
+          [{ transform: 'translateX(0px)' }, { transform: 'translateX(-' + PANEL_SHIFT + 'px)' }],
+          { duration: 440, easing: ease, fill: 'forwards' }
+        )
+      );
+      panelAnims.push(
+        panelEl.animate(
+          [
+            { clipPath: 'inset(0 0 0 100%)', opacity: 0 },
+            { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+          ],
+          { duration: 440, easing: ease, fill: 'forwards' }
+        )
+      );
+      panelAnims.push(
+        infoEl.animate(
+          [
+            { opacity: 0, transform: 'translateX(-14px)' },
+            { opacity: 1, transform: 'translateX(0px)' },
+          ],
+          { duration: 340, delay: 80, easing: 'ease-out', fill: 'forwards' }
+        )
+      );
+      loadLyrics();
+    }
+
+    function closePanel() {
+      if (!panelOpen) return;
+      panelOpen = false;
+      box.classList.remove('is-open');
+      stopPanelAnims();
+      if (!panelEl.animate) return;
+      var ease = 'cubic-bezier(0.4, 0, 0.2, 1)';
+      panelAnims.push(
+        btn.animate(
+          [{ transform: 'translateX(-' + PANEL_SHIFT + 'px)' }, { transform: 'translateX(0px)' }],
+          { duration: 420, easing: ease, fill: 'forwards' }
+        )
+      );
+      panelAnims.push(
+        panelEl.animate(
+          [
+            { clipPath: 'inset(0 0 0 0)', opacity: 1 },
+            { clipPath: 'inset(0 0 0 100%)', opacity: 0 },
+          ],
+          { duration: 420, easing: ease, fill: 'forwards' }
+        )
+      );
+      panelAnims.push(
+        infoEl.animate(
+          [
+            { opacity: 1, transform: 'translateX(0px)' },
+            { opacity: 0, transform: 'translateX(-14px)' },
+          ],
+          { duration: 200, easing: 'ease-in', fill: 'forwards' }
+        )
+      );
+    }
+
+    box.addEventListener('mouseenter', openPanel);
+    box.addEventListener('mouseleave', closePanel);
+    box.addEventListener('focusin', openPanel);
 
     /* ---------- 歌名：逐字 + 每字一段渐变 ---------- */
 
@@ -509,8 +610,10 @@ const TRACK = {
         .catch(function () {});
     }
 
-    box.addEventListener('mouseenter', loadLyrics);
-    box.addEventListener('focusin', loadLyrics);
+    box.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && box.contains(e.relatedTarget)) return;
+      closePanel();
+    });
 
     function renderLyric() {
       if (!lines.length || !audio.duration) return;
@@ -527,51 +630,72 @@ const TRACK = {
 
     audio.addEventListener('timeupdate', renderLyric);
 
-    /* ---------- 音符粒子 ---------- */
+    /* ---------- 音符粒子：沿圆形碟片边缘向外四散 ---------- */
 
     var NOTES = ['\u266a', '\u266b', '\u2669', '\u266c'];
+    var NOTE_GRADS = [
+      'linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #db2777 100%)',
+      'linear-gradient(135deg, #06b6d4 0%, #4f46e5 50%, #e11d48 100%)',
+      'linear-gradient(135deg, #3b82f6 0%, #a21caf 100%)',
+      'linear-gradient(135deg, #db2777 0%, #f97316 45%, #0ea5e9 100%)',
+    ];
     var noteTimer = null;
 
     function spawnNote() {
       if (!notesEl) return;
-      if (notesEl.childElementCount > 14) return;
+      if (notesEl.childElementCount > 18) return;
+
+      var disc = btn.getBoundingClientRect();
+      var radius = disc.width / 2 || 31;
+
       var glyph = NOTES[Math.floor(Math.random() * NOTES.length)];
       var node = document.createElement('i');
       node.textContent = glyph;
-      var angle = -Math.PI * (0.55 + Math.random() * 0.45);
-      var dist = 46 + Math.random() * 58;
-      var dx = Math.cos(angle) * dist;
-      var dy = Math.sin(angle) * dist - 12;
-      var rot = Math.round(-30 + Math.random() * 60);
-      var dur = Math.round(2400 + Math.random() * 1200);
-      node.style.fontSize = Math.round(12 + Math.random() * 7) + 'px';
+
+      /* 沿圆周取点：只取左半到正上方这 180°，避免钻进右侧面板或掉出屏幕底部 */
+      var angle = Math.PI * (1 + Math.random());
+      var start = radius - 3;
+      var travel = radius * (0.65 + Math.random() * 0.85);
+      var x0 = radius + Math.cos(angle) * start;
+      var y0 = radius + Math.sin(angle) * start;
+      var x1 = radius + Math.cos(angle) * (start + travel);
+      var y1 = radius + Math.sin(angle) * (start + travel);
+      var xm = (x0 + x1) / 2;
+      var ym = (y0 + y1) / 2;
+      var dur = Math.round(1500 + Math.random() * 900);
+      var rot = Math.round(-40 + Math.random() * 80);
+
+      node.style.cssText =
+        'position:absolute;left:0;top:0;margin:0;font-style:normal;font-weight:700;line-height:1;' +
+        'font-size:' + Math.round(14 + Math.random() * 7) + 'px;' +
+        'color:transparent;background-image:' + NOTE_GRADS[Math.floor(Math.random() * NOTE_GRADS.length)] + ';' +
+        '-webkit-background-clip:text;background-clip:text;' +
+        'filter:drop-shadow(0 0 7px rgba(99,102,241,0.5));' +
+        'will-change:transform,opacity;pointer-events:none;';
       notesEl.appendChild(node);
+
+      var move = function (x, y, s, r) {
+        return (
+          'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) ' +
+          'translate(-50%,-50%) scale(' + s + ') rotate(' + r + 'deg)'
+        );
+      };
+
       var anim = node.animate(
         [
-          { opacity: 0, transform: 'translate(-50%, -50%) scale(0.4) rotate(0deg)' },
-          { opacity: 1, offset: 0.18 },
-          { opacity: 0.72, offset: 0.72 },
-          {
-            opacity: 0,
-            transform:
-              'translate(-50%, -50%) translate(' +
-              dx.toFixed(1) +
-              'px, ' +
-              dy.toFixed(1) +
-              'px) scale(1.2) rotate(' +
-              rot +
-              'deg)',
-          },
+          { opacity: 0, transform: move(x0, y0, 0.6, 0) },
+          { opacity: 1, transform: move(xm, ym, 1, rot * 0.5), offset: 0.3 },
+          { opacity: 1, transform: move(x1, y1, 1.12, rot), offset: 0.68 },
+          { opacity: 0, transform: move(x1 + Math.cos(angle) * 8, y1 + Math.sin(angle) * 8, 1.2, rot) },
         ],
-        { duration: dur, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'forwards' }
+        { duration: dur, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)', fill: 'forwards' }
       );
+
       var done = function () {
         if (node.parentNode) node.parentNode.removeChild(node);
       };
-      if (anim) {
-        anim.onfinish = done;
-      }
-      setTimeout(done, dur + 240);
+      if (anim) anim.onfinish = done;
+      setTimeout(done, dur + 260);
     }
 
     function startNotes() {
