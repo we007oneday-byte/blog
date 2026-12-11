@@ -2480,6 +2480,16 @@ html.theme-fallback * {
 
 .nav-lyrics span {
   display: inline-block;
+  font-weight: 600;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
+}
+
+:root[data-theme='dark'] .nav-lyrics span {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
 }
 
 .nav-notes {
