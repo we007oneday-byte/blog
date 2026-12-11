@@ -2,12 +2,22 @@
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<div class="at-intro" id="atIntro" aria-hidden="true">
+<div
+  class="at-intro"
+  id="atIntro"
+  aria-live="polite"
+  data-probe={`${base}/probe.txt`}
+  data-logo={`${base}/images/avatar.jpg`}
+>
   <div class="at-stage">
     <div class="at-orb" id="atOrb">
       <span class="at-halo"></span>
-      <img class="at-avatar" src={`${base}/images/avatar.jpg`} alt="" width="120" height="120" />
-      <svg class="at-ring" viewBox="0 0 132 132">
+      <img class="at-avatar" id="atAvatar" src={`${base}/images/avatar.jpg`} alt="" width="120" height="120" />
+      <svg class="at-cross" viewBox="0 0 48 48" aria-hidden="true">
+        <path class="at-cross-a" d="M15 15 L33 33"></path>
+        <path class="at-cross-b" d="M33 15 L15 33"></path>
+      </svg>
+      <svg class="at-ring" id="atRing" viewBox="0 0 132 132">
         <defs>
           <linearGradient id="atGrad" x1="0" y1="0" x2="132" y2="132" gradientUnits="userSpaceOnUse">
             <stop offset="0" stop-color="#2563eb"></stop>
@@ -20,7 +30,32 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </svg>
     </div>
   </div>
-  <div class="at-trace" id="atTrace"></div>
+
+  <div class="at-copy">
+    <p class="at-title" id="atTitle">正在进入 Fox 空间</p>
+    <p class="at-sub" id="atSub">检测语言、位置、设备与网络环境</p>
+  </div>
+
+  <ul class="at-chips" id="atChips">
+    <li data-chip="lang"><span>语言</span><b>—</b></li>
+    <li data-chip="loc"><span>位置</span><b>—</b></li>
+    <li data-chip="dev"><span>设备</span><b>—</b></li>
+    <li data-chip="net"><span>延迟</span><b>—</b></li>
+  </ul>
+
+  <div class="at-meter" id="atMeter">
+    <div class="at-meter-head">
+      <span id="atStage">正在初始化</span>
+      <span id="atPct">0%</span>
+    </div>
+    <div class="at-meter-track">
+      <div class="at-meter-fill" id="atFill"></div>
+    </div>
+  </div>
+
+  <button class="at-retry" id="atRetry" type="button" hidden>重新检测</button>
+
+  <div class="at-trace" id="atTrace" aria-hidden="true"></div>
 </div>
 
 <style>
@@ -28,8 +63,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     position: fixed;
     inset: 0;
     z-index: 9999;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
     background: var(--bg);
     transition: opacity 420ms ease;
   }
@@ -38,9 +76,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     content: '';
     position: absolute;
     inset: -15%;
-    background: radial-gradient(closest-side at 50% 48%, rgba(56, 189, 248, 0.18), transparent 72%);
+    background: radial-gradient(closest-side at 50% 46%, rgba(56, 189, 248, 0.16), transparent 72%);
     opacity: 0;
-    animation: at-halo-glow 1500ms 520ms ease-out forwards;
+    animation: at-halo-glow 1500ms 200ms ease-out forwards;
   }
 
   .at-stage {
@@ -72,7 +110,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     background: radial-gradient(circle, rgba(37, 99, 235, 0.3), transparent 68%);
     filter: blur(10px);
     opacity: 0;
-    animation: at-halo-in 900ms 200ms ease forwards;
+    animation: at-halo-in 900ms 160ms ease forwards;
   }
 
   .at-avatar {
@@ -82,11 +120,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     border-radius: 50%;
     object-fit: cover;
     opacity: 0;
-    transform: scale(0.88);
+    transform: scale(0.9);
     box-shadow:
       0 0 0 1px rgba(37, 99, 235, 0.22),
       0 18px 44px -20px rgba(12, 34, 74, 0.6);
-    animation: at-portrait 2600ms 100ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    animation: at-portrait 900ms 120ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    transition: opacity 320ms ease, filter 320ms ease, transform 320ms ease;
+  }
+
+  .at-cross {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    opacity: 0;
+  }
+
+  .at-cross path {
+    fill: none;
+    stroke: #ef4444;
+    stroke-width: 4.2;
+    stroke-linecap: round;
+    stroke-dasharray: 26;
+    stroke-dashoffset: 26;
   }
 
   .at-ring {
@@ -100,21 +155,193 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .at-arc {
     fill: none;
     stroke-linecap: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
   }
 
   .at-track {
     stroke: var(--brand);
     stroke-width: 1;
-    opacity: 0;
-    animation: at-track-in 700ms 540ms ease forwards;
+    opacity: 0.12;
   }
 
   .at-arc {
     stroke-width: 2.6;
-    filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.8));
-    animation: at-arc-draw 1000ms cubic-bezier(0.45, 0.05, 0.3, 1) 550ms forwards;
+    stroke-dasharray: 0.14 0.86;
+    filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.75));
+  }
+
+  /* 检测中：短弧环绕扫描 */
+  .at-ring.is-scan {
+    animation: at-spin 1.7s linear infinite;
+  }
+
+  /* 通过：整圈点亮 */
+  .at-ring.is-ok {
+    animation: none;
+  }
+
+  .at-ring.is-ok .at-arc {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: at-flash 520ms ease-out;
+  }
+
+  /* 未通过：环变红 */
+  .at-orb.is-bad .at-ring {
+    animation: none;
+  }
+
+  .at-orb.is-bad .at-arc {
+    stroke: #ef4444;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.7));
+  }
+
+  .at-orb.is-bad .at-avatar {
+    opacity: 0.16;
+    filter: grayscale(1);
+    transform: scale(0.92);
+  }
+
+  .at-orb.is-bad .at-cross {
+    opacity: 1;
+    animation: at-shake 460ms 140ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  .at-orb.is-bad .at-cross path {
+    animation: at-draw-x 240ms ease forwards;
+  }
+
+  .at-orb.is-bad .at-cross-b {
+    animation-delay: 210ms;
+  }
+
+  .at-copy {
+    position: relative;
+    text-align: center;
+    max-width: 420px;
+    padding: 0 24px;
+    transition: transform 320ms ease;
+  }
+
+  .at-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .at-intro.is-bad .at-title {
+    color: #ef4444;
+  }
+
+  .at-sub {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .at-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0 24px;
+    list-style: none;
+  }
+
+  .at-chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: 11.5px;
+    color: var(--muted);
+    opacity: 0.4;
+    transform: translateY(4px);
+    transition: opacity 260ms ease, transform 260ms ease, border-color 260ms ease;
+  }
+
+  .at-chips li.is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .at-chips li.is-bad {
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #ef4444;
+  }
+
+  .at-chips b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .at-chips li.is-bad b {
+    color: #ef4444;
+  }
+
+  .at-meter {
+    position: absolute;
+    left: 50%;
+    bottom: 44px;
+    width: min(420px, 76vw);
+    transform: translateX(-50%);
+  }
+
+  .at-meter-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .at-meter-track {
+    height: 3px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .at-meter-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #2563eb, #38bdf8, #9a6bff);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    transition: width 120ms linear, background 240ms ease;
+  }
+
+  .at-intro.is-bad .at-meter-fill {
+    background: linear-gradient(90deg, #dc2626, #ef4444);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+  }
+
+  .at-retry {
+    padding: 9px 20px;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: 999px;
+    background: transparent;
+    color: #ef4444;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background-color 180ms ease, transform 180ms ease;
+  }
+
+  .at-retry:hover {
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .at-retry:active {
+    transform: scale(0.97);
   }
 
   .at-trace {
@@ -146,27 +373,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   @keyframes at-portrait {
-    0% {
+    from {
       opacity: 0;
-      transform: scale(0.88);
+      transform: scale(0.9);
     }
-    16% {
+    to {
       opacity: 1;
-      transform: scale(1.05);
-    }
-    24% {
-      transform: scale(1);
-    }
-    44% {
-      transform: scale(1.045);
-    }
-    60% {
-      transform: scale(1);
-    }
-    78% {
-      transform: scale(1.035);
-    }
-    100% {
       transform: scale(1);
     }
   }
@@ -183,13 +395,47 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
   }
 
-  @keyframes at-track-in {
+  @keyframes at-spin {
+    from {
+      transform: rotate(-90deg);
+    }
     to {
-      opacity: 0.16;
+      transform: rotate(270deg);
     }
   }
 
-  @keyframes at-arc-draw {
+  @keyframes at-flash {
+    0% {
+      filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.75));
+    }
+    40% {
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 1));
+    }
+    100% {
+      filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.75));
+    }
+  }
+
+  @keyframes at-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-6px);
+    }
+    40% {
+      transform: translateX(5px);
+    }
+    60% {
+      transform: translateX(-3px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+
+  @keyframes at-draw-x {
     to {
       stroke-dashoffset: 0;
     }
@@ -201,22 +447,291 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     var intro = document.getElementById('atIntro');
     if (!intro) return;
 
-    var KEY = 'planfox-at-intro';
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var seen = false;
-    try {
-      seen = sessionStorage.getItem(KEY) === '1';
-    } catch (e) {}
+    var KEY = 'planfox-fox-gate';
+    /* 调试：?at-force 只忽略「已检测过 / 系统降级动效」这两个跳过条件 */
+    var force = /(\?|&)at-force/.test(window.location.search);
+    /* 调试：?at-lat=160 伪造延迟，?at-dev=phone 伪造手机，用来预览拦截态 */
+    var fakeLat = /(\?|&)at-lat=(\d+)/.exec(window.location.search);
+    var fakeDev = /(\?|&)at-dev=(\w+)/.exec(window.location.search);
+    /* 调试：?at-lang=en 预览英文文案 */
+    var fakeLang = /(\?|&)at-lang=(\w+)/.exec(window.location.search);
 
-    /* 调试用：?at-force 强制播放，忽略系统降级与本次会话已播标记 */
-    if (/(\?|&)at-force/.test(window.location.search)) {
-      reduce = false;
-      seen = false;
+    var CONFIG = {
+      minDuration: 4000,
+      maxLatency: 90,
+      samples: 3,
+      blockPhone: true,
+      probe: intro.getAttribute('data-probe') || '/probe.txt',
+    };
+
+    var COPY = {
+      zh: {
+        title: '正在进入 Fox 空间',
+        sub: '检测语言、位置、设备与网络环境',
+        stage: ['正在初始化', '识别语言环境', '获取网络位置', '检测设备类型', '测量网络延迟', '校验通过'],
+        chips: { lang: '语言', loc: '位置', dev: '设备', net: '延迟' },
+        devDesktop: '桌面端',
+        devTablet: '平板',
+        devPhone: '手机',
+        unknown: '未知',
+        okSub: '环境正常，正在进入',
+        stageFail: '校验未通过',
+        badNetTitle: '网络延迟偏高',
+        badNetSub: function (ms) {
+          return '当前 ' + ms + 'ms，进入要求 ≤ ' + CONFIG.maxLatency + 'ms。请换一个更稳定的网络后重新检测。';
+        },
+        badDevTitle: '请使用电脑或平板进入',
+        badDevSub: '检测到手机设备，Fox 空间暂不开放移动端访问。',
+        retry: '重新检测',
+      },
+      en: {
+        title: 'Entering Fox Space',
+        sub: 'Checking language, location, device and network',
+        stage: ['Starting', 'Detecting language', 'Locating network', 'Checking device', 'Measuring latency', 'Verified'],
+        chips: { lang: 'Lang', loc: 'Location', dev: 'Device', net: 'Latency' },
+        devDesktop: 'Desktop',
+        devTablet: 'Tablet',
+        devPhone: 'Phone',
+        unknown: 'Unknown',
+        okSub: 'Environment ready, entering',
+        stageFail: 'Check failed',
+        badNetTitle: 'Latency too high',
+        badNetSub: function (ms) {
+          return 'Current ' + ms + 'ms, requires ≤ ' + CONFIG.maxLatency + 'ms. Try a more stable network and check again.';
+        },
+        badDevTitle: 'Desktop or tablet required',
+        badDevSub: 'A phone was detected. Fox Space is not available on mobile yet.',
+        retry: 'Check again',
+      },
+    };
+
+    var lang = (/^zh/i.test(navigator.language || '') || (navigator.languages || []).some(function (l) {
+      return /^zh/i.test(l);
+    })) ? 'zh' : 'en';
+    if (fakeLang) lang = fakeLang[2] === 'en' ? 'en' : 'zh';
+    var T = COPY[lang];
+
+    var elOrb = document.getElementById('atOrb');
+    var elRing = document.getElementById('atRing');
+    var elTitle = document.getElementById('atTitle');
+    var elSub = document.getElementById('atSub');
+    var elStage = document.getElementById('atStage');
+    var elPct = document.getElementById('atPct');
+    var elFill = document.getElementById('atFill');
+    var elRetry = document.getElementById('atRetry');
+    var elTrace = document.getElementById('atTrace');
+    var chipEls = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.at-chips li'), function (li) {
+      chipEls[li.getAttribute('data-chip')] = li;
+    });
+
+    function setChip(key, value, bad) {
+      var li = chipEls[key];
+      if (!li) return;
+      li.querySelector('span').textContent = T.chips[key];
+      li.querySelector('b').textContent = value;
+      li.classList.add('is-on');
+      if (bad) li.classList.add('is-bad');
+    }
+
+    /* 语言文案切换 */
+    elTitle.textContent = T.title;
+    elSub.textContent = T.sub;
+    elStage.textContent = T.stage[0];
+    elRetry.textContent = T.retry;
+
+    /* ---------- 检测项 ---------- */
+
+    function detectLang() {
+      var raw = navigator.language || (navigator.languages || [])[0] || '';
+      return { code: raw || 'unknown', zh: lang === 'zh' };
+    }
+
+    function detectDevice() {
+      var ua = navigator.userAgent || '';
+      var phoneUa = /iPhone|iPod|Android.+Mobile|Windows Phone|IEMobile|BlackBerry|Opera Mini/i.test(ua);
+      var tabletUa = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+      var coarse = window.matchMedia('(pointer: coarse)').matches;
+      var minSide = Math.min(window.screen.width, window.screen.height);
+      var phone = phoneUa || (coarse && minSide < 600 && !tabletUa);
+      var tablet = !phone && (tabletUa || (coarse && minSide >= 600));
+      var type = phone ? 'phone' : tablet ? 'tablet' : 'desktop';
+      if (fakeDev) type = fakeDev[2];
+      return {
+        type: type,
+        label: type === 'phone' ? T.devPhone : type === 'tablet' ? T.devTablet : T.devDesktop,
+      };
+    }
+
+    function pingOnce() {
+      var url = CONFIG.probe + '?t=' + Date.now() + '-' + Math.floor(Math.random() * 1e6);
+      var t0 = performance.now();
+      return fetch(url, { cache: 'no-store' }).then(function (r) {
+        return r.text();
+      }).then(function () {
+        return performance.now() - t0;
+      }).catch(function () {
+        return null;
+      });
+    }
+
+    function measureLatency() {
+      if (fakeLat) {
+        return new Promise(function (res) {
+          setTimeout(function () {
+            res(Number(fakeLat[2]));
+          }, 600);
+        });
+      }
+      var out = [];
+      var chain = Promise.resolve();
+      for (var i = 0; i < CONFIG.samples; i++) {
+        chain = chain.then(function () {
+          return pingOnce().then(function (ms) {
+            if (ms !== null) out.push(ms);
+            return new Promise(function (res) {
+              setTimeout(res, 110);
+            });
+          });
+        });
+      }
+      return chain.then(function () {
+        if (!out.length) return null;
+        out.sort(function (a, b) {
+          return a - b;
+        });
+        return Math.round(out[Math.floor(out.length / 2)]);
+      });
+    }
+
+    function fetchLocation() {
+      var ctrl = 'AbortController' in window ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (ctrl) ctrl.abort();
+      }, 2600);
+      function done() {
+        clearTimeout(timer);
+      }
+      return fetch('https://ipwho.is/', { signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (d) {
+          done();
+          if (!d || d.success === false || !d.ip) throw new Error('bad');
+          return { ip: d.ip, country: d.country || '', region: d.region || '', city: d.city || '' };
+        })
+        .catch(function () {
+          return fetch('https://ipapi.co/json/')
+            .then(function (r) {
+              return r.json();
+            })
+            .then(function (d) {
+              done();
+              if (!d || !d.ip) throw new Error('bad');
+              return { ip: d.ip, country: d.country_name || '', region: d.region || '', city: d.city || '' };
+            })
+            .catch(function () {
+              done();
+              return null;
+            });
+        });
+    }
+
+    function maskIp(ip) {
+      if (!ip) return T.unknown;
+      if (ip.indexOf(':') >= 0) return ip.split(':').slice(0, 2).join(':') + ':••••';
+      var parts = ip.split('.');
+      if (parts.length === 4) return parts[0] + '.' + parts[1] + '.' + parts[2] + '.*';
+      return ip;
+    }
+
+    /* ---------- 进度条 ---------- */
+
+    var started = performance.now();
+    var checksDone = false;
+    var finished = false;
+    var raf = null;
+
+    function progressLoop(now) {
+      if (finished) return;
+      var t = Math.min(1, (now - started) / CONFIG.minDuration);
+      var pct = Math.min(t * 100, checksDone ? 100 : 94);
+      if (!checksDone) pct = Math.min(pct, 94);
+      elFill.style.width = pct.toFixed(1) + '%';
+      elPct.textContent = Math.round(pct) + '%';
+
+      var idx = pct < 12 ? 1 : pct < 44 ? 2 : pct < 58 ? 3 : pct < 92 ? 4 : checksDone ? 5 : 4;
+      elStage.textContent = T.stage[idx];
+
+      raf = requestAnimationFrame(progressLoop);
+    }
+
+    /* ---------- 结算 ---------- */
+
+    function fail(kind, detail) {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(raf);
+
+      intro.classList.add('is-bad');
+      elOrb.classList.add('is-bad');
+      elRing.classList.remove('is-scan', 'is-ok');
+      elFill.style.width = '100%';
+
+      if (kind === 'device') {
+        elTitle.textContent = T.badDevTitle;
+      } else {
+        elTitle.textContent = T.badNetTitle;
+      }
+      elSub.textContent = detail;
+      elStage.textContent = T.stageFail;
+      elPct.textContent = '100%';
+      elRetry.hidden = false;
+    }
+
+    function pass() {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(raf);
+
+      elFill.style.width = '100%';
+      elPct.textContent = '100%';
+      elStage.textContent = T.stage[5];
+      elTitle.textContent = T.title;
+      elSub.textContent = T.okSub;
+
+      elRing.classList.remove('is-scan');
+      elRing.classList.add('is-ok');
+
+      setTimeout(function () {
+        elOrb.classList.add('is-out');
+        elTrace.classList.add('is-live');
+      }, 240);
+
+      setTimeout(function () {
+        var nav = document.querySelector('.header-inner');
+        if (nav) {
+          var r = nav.getBoundingClientRect();
+          elTrace.style.transform = 'translate(0, 0)';
+          elTrace.style.left = r.left + 'px';
+          elTrace.style.top = r.top + 'px';
+          elTrace.style.width = r.width + 'px';
+          elTrace.style.height = r.height + 'px';
+          elTrace.style.borderRadius = r.height / 2 + 'px';
+          elTrace.style.opacity = '0.85';
+        }
+      }, 520);
+
+      setTimeout(function () {
+        intro.style.opacity = '0';
+        reveal();
+      }, 1080);
+
+      setTimeout(done, 1520);
     }
 
     var revealed = false;
-
-    /* 先行放行正文入场动画，让内容和开场图层交叉溶解 */
     function reveal() {
       if (revealed) return;
       revealed = true;
@@ -233,44 +748,74 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       document.documentElement.classList.remove('at-playing');
     }
 
-    if (reduce || seen) {
+    function skip() {
       if (intro.parentNode) intro.parentNode.removeChild(intro);
       reveal();
+    }
+
+    /* ---------- 启动 ---------- */
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seen = false;
+    try {
+      seen = sessionStorage.getItem(KEY) === '1';
+    } catch (e) {}
+
+    if (!force && (reduce || seen)) {
+      skip();
       return;
     }
 
     window.__atIntro = true;
     document.documentElement.classList.add('at-playing');
+    elRing.classList.add('is-scan');
+    raf = requestAnimationFrame(progressLoop);
 
-    var orb = document.getElementById('atOrb');
-    var trace = document.getElementById('atTrace');
+    var dev = detectDevice();
+    var langInfo = detectLang();
+    setChip('lang', langInfo.code + (langInfo.zh ? ' · 中文' : ' · EN'));
 
-    /* 环画满：线条从环顶脱出 */
-    setTimeout(function () {
-      if (orb) orb.classList.add('is-out');
-      if (trace) trace.classList.add('is-live');
-    }, 1520);
+    if (CONFIG.blockPhone && dev.type === 'phone') {
+      setChip('dev', dev.label, true);
+      setTimeout(function () {
+        fail('device', T.badDevSub);
+      }, 900);
+      return;
+    }
+    setChip('dev', dev.label);
 
-    /* 线条上移到导航位置并展开成胶囊 */
-    setTimeout(function () {
-      var nav = document.querySelector('.header-inner');
-      if (!nav || !trace) return;
-      var r = nav.getBoundingClientRect();
-      trace.style.transform = 'translate(0, 0)';
-      trace.style.left = r.left + 'px';
-      trace.style.top = r.top + 'px';
-      trace.style.width = r.width + 'px';
-      trace.style.height = r.height + 'px';
-      trace.style.borderRadius = r.height / 2 + 'px';
-      trace.style.opacity = '0.85';
-    }, 1820);
+    fetchLocation().then(function (loc) {
+      if (loc) {
+        var bits = [loc.country, loc.region].filter(Boolean).join(' · ');
+        setChip('loc', bits ? bits + ' · ' + maskIp(loc.ip) : maskIp(loc.ip));
+      } else {
+        setChip('loc', T.unknown);
+      }
+    });
 
-    /* 整层淡出：线条正好压在真实导航上，交叉溶解成导航 */
-    setTimeout(function () {
-      intro.style.opacity = '0';
-      reveal();
-    }, 2380);
+    measureLatency().then(function (ms) {
+      if (ms === null) {
+        setChip('net', T.unknown);
+        ms = 0;
+      } else {
+        setChip('net', ms + 'ms', ms > CONFIG.maxLatency);
+      }
+      checksDone = true;
 
-    setTimeout(done, 2820);
+      var elapsed = performance.now() - started;
+      var wait = Math.max(0, CONFIG.minDuration - elapsed);
+
+      setTimeout(function () {
+        if (ms > CONFIG.maxLatency) {
+          fail('net', T.badNetSub(ms));
+        } else {
+          pass();
+        }
+      }, wait);
+    });
+
+    elRetry.addEventListener('click', function () {
+      window.location.reload();
+    });
   })();
 </script>
