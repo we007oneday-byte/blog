@@ -2026,13 +2026,13 @@ html.theme-fallback * {
 
 /* 触顶：完整展开；下滚：收缩为头像 + 四个导航 */
 .site-header.is-compact {
-  max-width: 440px;
+  max-width: 472px;
 }
 
 .site-header.is-compact .header-inner {
   justify-content: center;
-  gap: 6px;
-  padding: 0 10px 0 12px;
+  gap: 5px;
+  padding: 0 12px 0 16px;
 }
 
 .site-header.is-compact .nav {
@@ -2040,7 +2040,7 @@ html.theme-fallback * {
 }
 
 .site-header.is-compact .nav a {
-  padding: 7px 10px;
+  padding: 7px 9px;
 }
 
 .site-header.is-compact .brand span {
