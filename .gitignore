@@ -14,4 +14,4 @@ FrameDeck平台算法文章文件/
 .backup/
 
 # 原始音频素材（46MB flac，只提交转码后的 public/music）
-music/
+/music/
