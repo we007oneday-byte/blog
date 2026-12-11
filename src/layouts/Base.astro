@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import AtIntro from '../components/AtIntro.astro';
-import MusicDisc from '../components/MusicDisc.astro';
+import NavMusic from '../components/NavMusic.astro';
 import { SITE, copy } from '../data/site';
 
 interface Props {
@@ -86,6 +86,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </nav>
 
         <div class="header-actions">
+          <NavMusic />
           <a class="icon-btn lang-btn" href={altHref} hreflang={lang === 'zh' ? 'en' : 'zh-CN'} aria-label={t.langLabel}>
             {t.langLabel}
           </a>
@@ -103,6 +104,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
           </button>
         </div>
       </div>
+
+      <div class="nav-lyrics" id="navLyrics" aria-hidden="true"></div>
+      <div class="nav-notes" id="navNotes" aria-hidden="true"></div>
     </header>
 
     <main id="main">
@@ -123,8 +127,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </div>
       </div>
     </footer>
-
-    <MusicDisc />
 
     <script is:inline define:vars={{ labels: { light: t.themeToggle, dark: t.themeToggleBack } }}>
       (function () {

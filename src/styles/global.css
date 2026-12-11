@@ -1159,8 +1159,6 @@ button {
   gap: 16px;
   color: var(--muted);
   font-size: 12.5px;
-  /* 给右下角的黑胶播放器留位，避免压住 Email / 回到首页 */
-  padding-right: 92px;
 }
 
 .footer-brand {
@@ -2454,5 +2452,45 @@ html.theme-fallback * {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- 导航栏内的歌词与音符 ---------- */
+
+.nav-lyrics {
+  position: absolute;
+  top: 27px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nav-lyrics span {
+  display: inline-block;
+}
+
+.nav-notes {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+@media (max-width: 720px) {
+  .nav-lyrics {
+    font-size: 11px;
   }
 }
