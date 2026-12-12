@@ -513,7 +513,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     var CONFIG = {
       minDuration: 4000,
-      maxLatency: 90,
+      maxLatency: 256,
       samples: 3,
       blockPhone: true,
       probe: intro.getAttribute('data-probe') || '/probe.txt',
